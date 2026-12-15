@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  memberships  WorkspaceMember[]
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  productName String
+  description String            @default("")
+  isDemo      Boolean           @default(false)
+  createdAt   DateTime          @default(now())
+  members     WorkspaceMember[]
+  articles    Article[]
+  tickets     Ticket[]
+  queryEvents QueryEvent[]
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  userId      String
+  workspaceId String
+  role        String    @default("owner")
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
+
+model Article {
+  id          String          @id @default(cuid())
+  workspaceId String
+  title       String
+  slug        String
+  category    String
+  kind        String          @default("article")
+  content     String
+  published   Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  citations   QueryCitation[]
+
+  @@unique([workspaceId, slug])
+  @@index([workspaceId, published])
+}
+
+model QueryEvent {
+  id         String          @id @default(cuid())
+  workspaceId String
+  question   String
+  answered   Boolean
+  handedOff  Boolean         @default(false)
+  topic      String
+  answerMode String
+  topScore   Float           @default(0)
+  createdAt  DateTime        @default(now())
+  workspace  Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  citations  QueryCitation[]
+  ticket     Ticket?
+
+  @@index([workspaceId, createdAt])
+}
+
+model QueryCitation {
+  id           String     @id @default(cuid())
+  queryEventId String
+  articleId    String
+  score        Float
+  excerpt      String
+  queryEvent   QueryEvent @relation(fields: [queryEventId], references: [id], onDelete: Cascade)
+  article      Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
+  @@index([queryEventId])
+}
+
+model Ticket {
+  id           String      @id @default(cuid())
+  workspaceId  String
+  queryEventId String?     @unique
+  question     String
+  visitorEmail String?
+  status       String      @default("open")
+  reply        String?
+  repliedAt    DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  workspace    Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  queryEvent   QueryEvent? @relation(fields: [queryEventId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+}

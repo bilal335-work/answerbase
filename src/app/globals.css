@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --bg-paper: #f7f5f0;
+  --bg-surface: #ffffff;
+  --bg-inset: #f0ede5;
+  --border-hairline: #dfdacf;
+  --border-strong: #c8c1b2;
+  --ink-primary: #1b1a17;
+  --ink-secondary: #565249;
+  --ink-muted: #787368;
+  --accent-spruce: #1d5a46;
+  --accent-spruce-hover: #154636;
+  --accent-spruce-soft: #eaf2ee;
+  --accent-ochre: #9a4d16;
+  --accent-ochre-soft: #fdf3ea;
+  --accent-danger: #991b1b;
+}
+
+html,
+body {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: "Iowan Old Style", "Palatino Linotype", Georgia, Cambria,
+    "Times New Roman", Times, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

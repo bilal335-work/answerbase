@@ -1,0 +1,79 @@
+import { prisma } from "./prisma";
+import { defaultRetriever, type Retriever } from "./retrieval";
+import { generateGroundedAnswer, type CitationItem } from "./answer";
+
+export interface AskWorkspaceResponse {
+  queryEventId: string;
+  answered: boolean;
+  answer: string;
+  mode: "extractive" | "llm" | "abstained";
+  citations: CitationItem[];
+}
+
+export async function askWorkspace(
+  workspace: { id: string; productName: string },
+  question: string,
+  retriever: Retriever = defaultRetriever
+): Promise<AskWorkspaceResponse> {
+  const articles = await prisma.article.findMany({
+    where: {
+      workspaceId: workspace.id,
+      published: true,
+    },
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      category: true,
+      kind: true,
+      content: true,
+    },
+  });
+
+  const passages = await retriever.retrieve(question, articles);
+  const grounded = await generateGroundedAnswer(
+    question,
+    workspace.productName,
+    passages
+  );
+
+  const topic =
+    grounded.answered && grounded.citations.length > 0
+      ? grounded.citations[0].category
+      : "Unanswered";
+
+  const topScore =
+    grounded.answered && grounded.citations.length > 0
+      ? grounded.citations[0].score
+      : 0;
+
+  const event = await prisma.queryEvent.create({
+    data: {
+      workspaceId: workspace.id,
+      question,
+      answered: grounded.answered,
+      handedOff: false,
+      topic,
+      answerMode: grounded.mode,
+      topScore,
+      citations: grounded.answered
+        ? {
+            create: grounded.citations.map((c) => ({
+              articleId: c.articleId,
+              score: c.score,
+              excerpt: c.excerpt,
+            })),
+          }
+        : undefined,
+    },
+    select: { id: true },
+  });
+
+  return {
+    queryEventId: event.id,
+    answered: grounded.answered,
+    answer: grounded.answer,
+    mode: grounded.mode,
+    citations: grounded.citations,
+  };
+}
