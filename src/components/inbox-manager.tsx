@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRightIcon } from "@/components/icons";
+import { FilterTabs } from "@/components/micro-interactions";
 
 export interface TicketQueryContext {
   id: string;
@@ -156,6 +157,16 @@ export function InboxManager({
     closed: tickets.filter((t) => t.status === "closed").length,
   };
 
+  const filterTabs = useMemo(
+    () =>
+      (["all", "open", "replied", "closed"] as const).map((statusKey) => ({
+        value: statusKey,
+        label: statusKey.charAt(0).toUpperCase() + statusKey.slice(1),
+        count: counts[statusKey],
+      })),
+    [counts.all, counts.open, counts.replied, counts.closed]
+  );
+
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
@@ -171,25 +182,12 @@ export function InboxManager({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center divide-x divide-[var(--border-hairline)] overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-          {(["all", "open", "replied", "closed"] as const).map((statusKey) => (
-            <button
-              key={statusKey}
-              type="button"
-              onClick={() => setFilter(statusKey)}
-              className={`h-8 px-3 text-xs font-medium capitalize transition-colors cursor-pointer ${
-                filter === statusKey
-                  ? "bg-[var(--ink-primary)] text-white"
-                  : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
-              }`}
-            >
-              {statusKey}{" "}
-              <span className="ml-1 font-mono text-[11px] tabular-nums opacity-75">
-                {counts[statusKey]}
-              </span>
-            </button>
-          ))}
-        </div>
+        <FilterTabs
+          items={filterTabs}
+          value={filter}
+          onChange={setFilter}
+          ariaLabel="Filter tickets by status"
+        />
       </div>
 
       {visibleTickets.length === 0 ? (

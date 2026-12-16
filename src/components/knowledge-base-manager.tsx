@@ -2,7 +2,13 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { PlusIcon, SearchIcon } from "@/components/icons";
+import { PlusIcon } from "@/components/icons";
+import {
+  ExpandableSearch,
+  FilterTabs,
+  HoldToConfirmButton,
+  ToggleSwitch,
+} from "@/components/micro-interactions";
 
 export interface ArticleRecord {
   id: string;
@@ -56,6 +62,18 @@ export function KnowledgeBaseManager({
     const set = new Set(articles.map((a) => a.category));
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [articles]);
+
+  const categoryTabs = useMemo(
+    () => [
+      { value: "All", label: "All", count: articles.length },
+      ...categories.map((category) => ({
+        value: category,
+        label: category,
+        count: articles.filter((a) => a.category === category).length,
+      })),
+    ],
+    [articles, categories]
+  );
 
   const filteredArticles = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
@@ -296,15 +314,11 @@ export function KnowledgeBaseManager({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
-            <label className="inline-flex items-center gap-2 text-[13px] text-[var(--ink-primary)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={editor.published}
-                onChange={(e) => setEditor({ ...editor, published: e.target.checked })}
-                className="h-4 w-4 rounded-[4px] accent-[var(--accent-cobalt)]"
-              />
-              <span>Published on public help centre</span>
-            </label>
+            <ToggleSwitch
+              checked={editor.published}
+              onChange={(published) => setEditor({ ...editor, published })}
+              label="Published on public help centre"
+            />
 
             <div className="flex items-center gap-2.5">
               <button
@@ -331,53 +345,19 @@ export function KnowledgeBaseManager({
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center divide-x divide-[var(--border-hairline)] overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("All")}
-            className={`h-8 px-3 text-xs font-medium transition-colors cursor-pointer ${
-              selectedCategory === "All"
-                ? "bg-[var(--ink-primary)] text-white"
-                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
-            }`}
-          >
-            All{" "}
-            <span className="ml-1 font-mono text-[11px] tabular-nums opacity-75">
-              {articles.length}
-            </span>
-          </button>
-          {categories.map((category) => {
-            const count = articles.filter((a) => a.category === category).length;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`h-8 px-3 text-xs font-medium transition-colors cursor-pointer ${
-                  selectedCategory === category
-                    ? "bg-[var(--ink-primary)] text-white"
-                    : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
-                }`}
-              >
-                {category}{" "}
-                <span className="ml-1 font-mono text-[11px] tabular-nums opacity-75">
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <FilterTabs
+          items={categoryTabs}
+          value={selectedCategory}
+          onChange={setSelectedCategory}
+          ariaLabel="Filter articles by category"
+        />
 
-        <div className="relative w-full sm:w-64">
-          <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ink-muted)]" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filter entries..."
-            className="h-8 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-8 pr-3 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
-          />
-        </div>
+        <ExpandableSearch
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="Filter entries..."
+          label="Filter entries"
+        />
       </div>
 
       {filteredArticles.length === 0 ? (
@@ -468,18 +448,15 @@ export function KnowledgeBaseManager({
                       </button>
                       {confirmDeleteId === article.id ? (
                         <span className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={deletingId === article.id}
-                            onClick={() => void handleDelete(article.id)}
-                            className="font-medium text-[var(--status-danger)] hover:underline cursor-pointer"
-                          >
-                            {deletingId === article.id ? "..." : "Confirm"}
-                          </button>
+                          <HoldToConfirmButton
+                            loading={deletingId === article.id}
+                            onConfirm={() => void handleDelete(article.id)}
+                            ariaLabel="Hold to delete this article, or press Enter twice"
+                          />
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(null)}
-                            className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                            className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:rounded-[4px]"
                           >
                             No
                           </button>

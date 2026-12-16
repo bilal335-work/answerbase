@@ -66,3 +66,96 @@ body {
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes mi-toggle-squash-on {
+  0% {
+    transform: scaleX(1);
+  }
+  40% {
+    transform: scaleX(1.35);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mi-toggle-squash-off {
+  0% {
+    transform: scaleX(1);
+  }
+  40% {
+    transform: scaleX(1.35);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.mi-toggle-track {
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mi-toggle-knob-pos {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mi-toggle-squash-on {
+  animation: mi-toggle-squash-on 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mi-toggle-squash-off {
+  animation: mi-toggle-squash-off 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mi-hold-fill {
+  clip-path: inset(0 100% 0 0);
+  transition-property: clip-path;
+  transition-timing-function: ease-out;
+  transition-duration: 160ms;
+}
+
+.mi-hold-fill[data-holding="true"] {
+  clip-path: inset(0 0% 0 0);
+  transition-timing-function: linear;
+  transition-duration: 650ms;
+}
+
+.mi-search-wrap,
+.mi-search-icon {
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mi-tab-pill {
+  transition-property: left, width, top, height;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mi-tab-button {
+  transition: color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.mi-progress-fill {
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-toggle-track,
+  .mi-toggle-knob-pos,
+  .mi-hold-fill,
+  .mi-search-wrap,
+  .mi-search-icon,
+  .mi-tab-pill,
+  .mi-tab-button,
+  .mi-progress-fill {
+    animation: none !important;
+    transition: none !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+
+  .mi-toggle-squash-on,
+  .mi-toggle-squash-off {
+    animation: none !important;
+  }
+}

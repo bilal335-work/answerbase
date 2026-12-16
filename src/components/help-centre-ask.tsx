@@ -8,6 +8,7 @@ import {
   CheckCircleIcon,
   SearchIcon,
 } from "@/components/icons";
+import { ProgressButton } from "@/components/micro-interactions";
 
 interface Citation {
   number: number;
@@ -181,13 +182,13 @@ export function HelpCentreAsk({
               /
             </span>
           </div>
-          <button
+          <ProgressButton
             type="submit"
-            disabled={asking}
-            className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
-          >
-            {asking ? "Checking docs..." : "Ask docs"}
-          </button>
+            busy={asking}
+            idleLabel="Ask docs"
+            busyLabel="Checking docs..."
+            className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
+          />
         </div>
       </form>
 
@@ -374,13 +375,13 @@ export function HelpCentreAsk({
                 <p className="text-xs text-[var(--status-danger)]">{handoffError}</p>
               ) : null}
 
-              <button
+              <ProgressButton
                 type="submit"
-                disabled={submittingHandoff}
-                className="inline-flex h-9 items-center rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
-              >
-                {submittingHandoff ? "Sending to team..." : "Send to support team"}
-              </button>
+                busy={submittingHandoff}
+                idleLabel="Send to support team"
+                busyLabel="Sending to team..."
+                className="inline-flex h-9 items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
+              />
             </form>
           )}
         </div>
