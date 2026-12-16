@@ -56,7 +56,7 @@ export function ToggleSwitch({
       />
       <span
         aria-hidden="true"
-        className="mi-toggle-track relative inline-flex h-5 w-9 shrink-0 items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 peer-checked:border-[var(--accent-primary)] peer-checked:bg-[var(--accent-primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-primary)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-tint)] peer-disabled:opacity-50"
+        className="mi-toggle-track relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 peer-checked:border-[var(--accent-primary)] peer-checked:bg-[var(--accent-primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-primary)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-tint)] peer-disabled:opacity-50"
       >
         <span
           className={`mi-toggle-knob-pos block h-3.5 w-3.5 ${
@@ -64,7 +64,7 @@ export function ToggleSwitch({
           }`}
         >
           <span
-            className={`block h-full w-full rounded-[1px] bg-[var(--ink-inverse)] border border-[var(--ink-primary)]/25 ${
+            className={`block h-full w-full rounded-full bg-[var(--ink-inverse)] shadow-sm ${
               squashDir === "on"
                 ? "mi-toggle-squash-on"
                 : squashDir === "off"
@@ -192,7 +192,7 @@ export function HoldToConfirmButton({
         // Pointer clicks without a completed hold must never trigger delete.
         e.preventDefault();
       }}
-      className={`relative inline-flex h-6 items-center justify-center overflow-hidden rounded-[2px] border px-2 text-xs font-medium whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-danger)] focus-visible:ring-offset-1 ${
+      className={`relative inline-flex h-7 items-center justify-center overflow-hidden rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-danger)] focus-visible:ring-offset-1 ${
         loading
           ? "border-[var(--status-danger)] bg-[var(--status-danger)] text-[var(--ink-inverse)] opacity-75 cursor-wait"
           : keyboardArmed
@@ -261,7 +261,7 @@ export function ExpandableSearch({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="manual-field h-8 w-full pl-8 pr-3 text-xs"
+        className="field h-8 w-full pl-8 pr-3 text-xs"
       />
     </div>
   );
@@ -421,13 +421,13 @@ export function FilterTabs<T extends string = string>({
       ref={containerRef}
       role="group"
       aria-label={ariaLabel}
-      className={`relative inline-flex flex-wrap items-center overflow-hidden rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] [&>button+button]:border-l [&>button+button]:border-[var(--border-hairline)] ${className}`}
+      className={`relative inline-flex flex-wrap items-center gap-0.5 rounded-[20px] bg-[var(--bg-tint)] p-1 sm:rounded-full ${className}`}
     >
       {pill.ready ? (
         <span
           aria-hidden="true"
           style={pillStyle}
-          className="mi-tab-pill pointer-events-none absolute z-0 bg-[var(--ink-primary)]"
+          className="mi-tab-pill pointer-events-none absolute z-0 rounded-full bg-[var(--bg-surface)] shadow-sm"
         />
       ) : null}
 
@@ -446,14 +446,14 @@ export function FilterTabs<T extends string = string>({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(item.value)}
-            className={`mi-tab-button relative z-10 h-8 px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-inset ${
+            className={`mi-tab-button relative z-10 h-8 rounded-full px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-inset ${
               isActive
-                ? `${pill.ready ? "" : "bg-[var(--ink-primary)] "}font-semibold text-[var(--ink-inverse)]`
-                : "font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
+                ? `${pill.ready ? "" : "bg-[var(--bg-surface)] "}font-semibold text-[var(--ink-primary)]`
+                : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
             }`}
           >
             {item.label}{" "}
-            <span className="ml-1 font-mono-tabular text-[11px] opacity-80">
+            <span className="ml-1 tabular-nums text-[11px] opacity-80">
               {item.count}
             </span>
           </button>

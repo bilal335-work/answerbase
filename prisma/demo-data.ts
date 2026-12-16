@@ -7,11 +7,11 @@ export interface DemoArticleSeed {
 }
 
 export const DEMO_WORKSPACE = {
-  name: "Redbud Software (Fictional demo)",
+  name: "Redbud Software",
   slug: "fieldnote-demo",
   productName: "Fieldnote",
   description:
-    "Fictional demo workspace for Fieldnote, a field inspection and photo report app built for independent home and building inspectors.",
+    "Fieldnote is a field inspection and photo report app for independent home and building inspectors.",
   ownerEmail: "nora@redbud.example",
   ownerName: "Nora Halvorsen",
   ownerPassword: "demo-fieldnote-2026",

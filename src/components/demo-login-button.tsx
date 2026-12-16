@@ -10,7 +10,7 @@ interface DemoLoginButtonProps {
 }
 
 export function DemoLoginButton({
-  label = "Open fictional demo workspace",
+  label = "Open the demo",
   variant = "cobalt",
   className = "",
 }: DemoLoginButtonProps) {
@@ -32,7 +32,7 @@ export function DemoLoginButton({
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Network error starting the demo session.");
+      setError("Could not reach the server. Check your connection and try again.");
       setLoading(false);
     }
   }
@@ -50,9 +50,9 @@ export function DemoLoginButton({
         type="button"
         onClick={handleDemoLogin}
         disabled={loading}
-        className={`inline-flex min-h-[38px] min-w-[13.5rem] items-center justify-center rounded-[2px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${variantClasses} ${className}`}
+        className={`inline-flex min-h-[40px] items-center justify-center rounded-lg px-5 py-2 text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${variantClasses} ${className}`}
       >
-        {loading ? "Signing into Fieldnote demo..." : label}
+        {loading ? "Opening the demo..." : label}
       </button>
       {error ? (
         <p role="alert" className="mt-2 text-xs text-[var(--status-danger)]">

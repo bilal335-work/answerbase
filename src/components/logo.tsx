@@ -7,13 +7,13 @@ interface LogoMarkProps {
 }
 
 /**
- * Geometric open reference book whose angled pages form the letter A,
+ * Open book whose angled pages form the letter A,
  * bisected by a green spine rule and bridged by a highlighter citation bar.
  */
 export function LogoMark({ className = "h-5 w-5", inverted = false }: LogoMarkProps) {
-  const strokeInk = inverted ? "#FCFDF9" : "#161B17";
-  const strokeSpine = inverted ? "#8CC7AE" : "#164B38";
-  const strokeHighlight = "#F2D34F";
+  const strokeInk = inverted ? "#FBFCFB" : "#171C19";
+  const strokeSpine = inverted ? "#9CC8B2" : "#17573D";
+  const strokeHighlight = "#F0D97E";
 
   return (
     <svg
@@ -83,7 +83,7 @@ export function Logo({
       </span>
       {sublabel ? (
         <span
-          className={`manual-eyebrow hidden border-l pl-2 whitespace-nowrap sm:inline-block text-[10px] uppercase tracking-[0.08em] ${
+          className={`hidden border-l pl-2 whitespace-nowrap text-xs sm:inline-block ${
             inverted
               ? "border-white/25 text-white/75"
               : "border-[var(--border-strong)] text-[var(--ink-secondary)]"
@@ -100,7 +100,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-[2px]"
+      className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-md"
     >
       {content}
     </Link>

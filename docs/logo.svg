@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 36" fill="none">
   <path
     d="M16 6L5 28H12L16 19.5L20 28H27L16 6Z"
-    stroke="#161B17"
+    stroke="#171C19"
     stroke-width="2.1"
     stroke-linejoin="round"
   />
-  <path d="M16 6V19.5" stroke="#164B38" stroke-width="1.8" stroke-linecap="round" />
-  <path d="M9.5 21.5H22.5" stroke="#F2D34F" stroke-width="2.8" stroke-linecap="square" />
-  <path d="M9.5 21.5H22.5" stroke="#164B38" stroke-width="0.9" stroke-linecap="square" />
+  <path d="M16 6V19.5" stroke="#17573D" stroke-width="1.8" stroke-linecap="round" />
+  <path d="M9.5 21.5H22.5" stroke="#F0D97E" stroke-width="2.8" stroke-linecap="square" />
+  <path d="M9.5 21.5H22.5" stroke="#17573D" stroke-width="0.9" stroke-linecap="square" />
   <text
     x="38"
     y="24.5"
-    fill="#161B17"
+    fill="#171C19"
     font-family="'Helvetica Neue', Arial, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
     font-size="19"
     font-weight="600"

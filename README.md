@@ -50,7 +50,7 @@ The seed script creates a fictional workspace so you can test the full product i
 
 - **Company / product (fictional):** Redbud Software / Fieldnote (a field inspection and photo report app)
 - **Public help centre:** `/h/fieldnote-demo`
-- **Owner login:** `nora@redbud.example` / `demo-fieldnote-2026` (or click **Try fictional demo** on the home or login page)
+- **Owner login:** `nora@redbud.example` / `demo-fieldnote-2026` (or click **Open the demo** on the home or login page)
 
 The demo contains 10 realistic help articles and FAQs across 5 categories, sample visitor query events, and sample handoff tickets. All names, emails, and figures in the demo are fictional.
 

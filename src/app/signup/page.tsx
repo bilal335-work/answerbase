@@ -57,8 +57,8 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
       <header className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Logo href="/" sublabel="Reference Desk" />
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
+          <Logo href="/" />
           <Link
             href="/login"
             className="text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -69,24 +69,20 @@ export default function SignupPage() {
       </header>
 
       <main className="mx-auto grid w-full max-w-6xl flex-1 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_460px]">
-        <section aria-label="About Answerbase" className="hidden border-x border-[var(--border-hairline)] bg-[var(--bg-tint)] p-8 lg:flex lg:flex-col lg:justify-between">
+        <section aria-label="About Answerbase" className="hidden py-14 pr-14 lg:flex lg:flex-col lg:justify-between">
           <div>
-            <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">New manual</p>
-            <h2 className="font-editorial mt-4 max-w-[13ch] text-[40px] leading-[1.08] font-semibold">Start with the docs you already trust.</h2>
-            <p className="mt-4 max-w-[48ch] text-[14px] leading-relaxed text-[var(--ink-secondary)]">Create the workspace, publish help entries, and let visitors read answers quoted from those entries with citations.</p>
+            <h2 className="mt-4 max-w-[13ch] text-[40px] leading-[1.08] font-semibold">Start with the docs you already trust.</h2>
+            <p className="mt-4 max-w-[48ch] text-[14px] leading-relaxed text-[var(--ink-secondary)]">Create a workspace, publish your help articles, and let visitors read answers quoted from them with sources showing.</p>
           </div>
           <ol className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-[13px] text-[var(--ink-secondary)]">
             <li className="py-3">Write articles and FAQs by category.</li>
-            <li className="py-3">Publish only the entries visitors may read.</li>
+            <li className="py-3">Publish only the articles visitors may read.</li>
             <li className="py-3">Reply to uncovered questions in the inbox.</li>
           </ol>
         </section>
-        <div className="my-8 w-full self-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] lg:my-0 lg:self-stretch lg:border-y-0">
+        <div className="my-8 w-full self-center rounded-[var(--radius-panel)] bg-[var(--bg-surface)] lg:my-10">
           <div className="border-b border-[var(--border-hairline)] px-6 py-5">
-            <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-              New workspace
-            </p>
-            <h1 className="font-editorial mt-2 text-[26px] font-semibold tracking-tight text-[var(--ink-primary)]">
+            <h1 className="text-2xl font-semibold tracking-tight">
               Create your workspace
             </h1>
             <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
@@ -110,7 +106,7 @@ export default function SignupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Claire Bennett"
-                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
+                className="field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
               />
             </div>
 
@@ -142,7 +138,7 @@ export default function SignupPage() {
                 aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? "email-error" : undefined}
                 placeholder="claire@yourapp.com"
-                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
+                className="field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
               />
               {emailError ? (
                 <p id="email-error" role="alert" className="mt-1.5 text-xs text-[var(--status-danger)]">
@@ -166,9 +162,9 @@ export default function SignupPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px]"
+                className="field mt-1.5 h-10 w-full px-3 text-[14px]"
               />
-              <p className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]" aria-live="polite">
+              <p className="mt-1.5 tabular-nums text-[11px] text-[var(--ink-muted)]" aria-live="polite">
                 {password.length >= 8
                   ? "Length looks good."
                   : `${Math.max(0, 8 - password.length)} more characters needed.`}
@@ -191,7 +187,7 @@ export default function SignupPage() {
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
                   placeholder="Harborwell"
-                  className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
+                  className="field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
                 />
               </div>
 
@@ -208,7 +204,7 @@ export default function SignupPage() {
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   placeholder="Optional"
-                  className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
+                  className="field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
                 />
               </div>
             </div>
@@ -218,7 +214,7 @@ export default function SignupPage() {
                 ref={errorRef}
                 tabIndex={-1}
                 role="alert"
-                className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+                className="text-sm text-[var(--status-danger)]"
               >
                 {error}
               </p>
@@ -227,7 +223,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="manual-btn-primary h-10 w-full px-4 text-[13px] disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary h-10 w-full px-4 text-[13px] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating workspace..." : "Create workspace"}
             </button>

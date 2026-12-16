@@ -281,12 +281,12 @@ export function KnowledgeBaseManager({
         setArticles((prev) => prev.filter((item) => item.id !== id));
       } else {
         setDeleteError(
-          "Could not delete that entry. It is still in the list, try again in a moment."
+          "Could not delete that article. It is still in the list, try again in a moment."
         );
       }
     } catch {
       setDeleteError(
-        "Could not reach the server to delete. Check your connection and try again, the entry is still in the list."
+        "Could not reach the server to delete. Check your connection and try again, the article is still in the list."
       );
     } finally {
       setDeletingId(null);
@@ -303,16 +303,13 @@ export function KnowledgeBaseManager({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-strong)] pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-            01 / Documentation index
-          </p>
-          <h1 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Knowledge base
           </h1>
           <p className="mt-0.5 text-[13px] text-[var(--ink-secondary)]">
-            Published entries here are the sole source used to answer visitor
+            Published articles are the only source used to answer visitor
             questions.
           </p>
         </div>
@@ -320,7 +317,7 @@ export function KnowledgeBaseManager({
         <button
           type="button"
           onClick={openCreate}
-          className="manual-btn-primary h-9 gap-1.5 px-3.5 text-[13px]"
+          className="btn-primary h-9 gap-1.5 px-3.5 text-[13px]"
         >
           <PlusIcon className="h-4 w-4" />
           <span>New article or FAQ</span>
@@ -330,27 +327,20 @@ export function KnowledgeBaseManager({
       {editor ? (
         <form
           onSubmit={handleSave}
-          className="manual-sheet border-[var(--border-strong)] overflow-hidden"
+          className="rounded-[var(--radius-panel)] bg-[var(--bg-surface)] p-5 sm:p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
-            <div>
-              <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-                Manuscript draft
-              </p>
-              <h2 className="mt-0.5 text-[14px] font-semibold text-[var(--ink-primary)]">
-                {editor.mode === "create"
-                  ? "New knowledge base entry"
-                  : "Edit entry"}
-              </h2>
-            </div>
-            <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
-              {editorWordCount} words / {editorParagraphCount} paragraphs
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-base font-semibold">
+              {editor.mode === "create" ? "New article" : "Edit article"}
+            </h2>
+            <span className="tabular-nums text-xs text-[var(--ink-muted)]">
+              {editorWordCount} words, {editorParagraphCount} paragraphs
             </span>
           </div>
 
           <div className="grid lg:grid-cols-12">
-            {/* Manuscript body */}
-            <div className="space-y-4 p-5 lg:col-span-8">
+
+            <div className="space-y-4 pt-5 lg:col-span-8 lg:pr-8">
               <div>
                 <label
                   htmlFor="kb-title"
@@ -367,7 +357,7 @@ export function KnowledgeBaseManager({
                     setEditor({ ...editor, title: e.target.value })
                   }
                   placeholder="e.g. Exporting PDF reports and summary sheets"
-                  className="manual-field mt-1.5 h-9 w-full px-3 text-[13px]"
+                  className="field mt-1.5 h-9 w-full px-3 text-[13px]"
                 />
               </div>
 
@@ -387,25 +377,22 @@ export function KnowledgeBaseManager({
                     setEditor({ ...editor, content: e.target.value })
                   }
                   placeholder="Write clear, specific facts so visitors get direct citations..."
-                  className="manual-field font-editorial mt-1.5 w-full px-3.5 py-2.5 text-[16px] leading-[1.65]"
+                  className="field mt-1.5 w-full px-3.5 py-2.5 text-[16px] leading-[1.65]"
                 />
               </div>
 
               {formError ? (
                 <p
                   role="alert"
-                  className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+                  className="text-sm text-[var(--status-danger)]"
                 >
                   {formError}
                 </p>
               ) : null}
             </div>
 
-            {/* Margin metadata */}
-            <aside className="space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] p-5 lg:col-span-4 lg:border-t-0 lg:border-l">
-              <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
-                Margin metadata
-              </p>
+
+            <aside className="space-y-4 pt-6 lg:col-span-4 lg:pt-5">
 
               <div>
                 <label
@@ -424,7 +411,7 @@ export function KnowledgeBaseManager({
                     setEditor({ ...editor, category: e.target.value })
                   }
                   placeholder="e.g. Billing & seats"
-                  className="manual-field mt-1.5 h-9 w-full px-3 text-[13px]"
+                  className="field mt-1.5 h-9 w-full px-3 text-[13px]"
                 />
                 <datalist id="kb-category-list">
                   {categories.map((cat) => (
@@ -438,7 +425,7 @@ export function KnowledgeBaseManager({
                   htmlFor="kb-kind"
                   className="block text-xs font-semibold text-[var(--ink-primary)]"
                 >
-                  Entry type
+                  Type
                 </label>
                 <select
                   id="kb-kind"
@@ -449,7 +436,7 @@ export function KnowledgeBaseManager({
                       kind: e.target.value === "faq" ? "faq" : "article",
                     })
                   }
-                  className="manual-field mt-1.5 h-9 w-full px-2.5 text-[13px]"
+                  className="field mt-1.5 h-9 w-full px-2.5 text-[13px]"
                 >
                   <option value="article">Article</option>
                   <option value="faq">FAQ</option>
@@ -464,30 +451,30 @@ export function KnowledgeBaseManager({
                 />
                 <p className="mt-2 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
                   {editor.published
-                    ? "Indexed for visitor queries and visible on your public manual."
-                    : "Saved as a private draft. Excluded from retrieval and public index."}
+                    ? "Visitors can read it, and answers can quote it."
+                    : "Private draft. Answers will not use it yet."}
                 </p>
               </div>
             </aside>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-5 py-3">
+          <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border-hairline)] pt-4">
             <button
               type="button"
               onClick={() => setEditor(null)}
-              className="manual-btn-secondary h-8 px-3 text-xs"
+              className="btn-secondary h-8 px-3 text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="manual-btn-primary h-8 min-w-[7.5rem] px-3.5 text-xs disabled:opacity-60"
+              className="btn-primary h-8 min-w-[7.5rem] px-3.5 text-xs disabled:opacity-60"
             >
               {saving
                 ? "Saving..."
                 : editor.mode === "create"
-                  ? "Publish entry"
+                  ? "Save article"
                   : "Save changes"}
             </button>
           </div>
@@ -505,46 +492,40 @@ export function KnowledgeBaseManager({
         <ExpandableSearch
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="Filter entries..."
-          label="Filter entries"
+          placeholder="Search articles"
+          label="Search articles"
         />
       </div>
 
       {deleteError ? (
         <p
           role="alert"
-          className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+          className="text-sm text-[var(--status-danger)]"
         >
           {deleteError}
         </p>
       ) : null}
 
       {filteredArticles.length === 0 ? (
-        <div className="manual-sheet p-8 text-center">
+        <div className="border-y border-[var(--border-hairline)] py-10 text-center">
           {articles.length === 0 ? (
             <div className="mx-auto max-w-md space-y-3">
-              <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-                Empty index
-              </p>
               <p className="text-[13px] text-[var(--ink-secondary)]">
-                No articles yet. Published entries are what answer visitor
+                No articles yet. Published articles are what answer visitor
                 questions on your public help centre.
               </p>
               <button
                 type="button"
                 onClick={openCreate}
-                className="manual-btn-primary h-8 px-3.5 text-xs"
+                className="btn-primary h-8 px-3.5 text-xs"
               >
                 Write your first article
               </button>
             </div>
           ) : (
             <div className="mx-auto max-w-md space-y-3">
-              <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-                No matching rows
-              </p>
               <p className="text-[13px] text-[var(--ink-secondary)]">
-                Nothing matches the current category or search query.
+                Nothing matches this category or search.
               </p>
               <button
                 type="button"
@@ -552,7 +533,7 @@ export function KnowledgeBaseManager({
                   setSelectedCategory("All");
                   setSearchTerm("");
                 }}
-                className="manual-btn-secondary h-8 px-3.5 text-xs"
+                className="btn-secondary h-8 px-3.5 text-xs"
               >
                 Clear search and filters
               </button>
@@ -560,69 +541,75 @@ export function KnowledgeBaseManager({
           )}
         </div>
       ) : (
-        <div className="manual-sheet border-[var(--border-strong)] overflow-hidden">
+        <div className="border-y border-[var(--border-hairline)]">
           <table className="w-full table-fixed border-collapse text-left">
             <thead>
-              <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-tint)] font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
-                <th className="hidden w-[44px] px-3 py-2.5 font-medium sm:table-cell">
-                  #
-                </th>
-                <th className="w-[46%] px-4 py-2.5 font-medium sm:w-[40%]">
-                  Entry title
+              <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-muted)]">
+                <th className="w-[58%] px-4 py-2.5 font-medium first:pl-0 sm:w-[40%]">
+                  Title
                 </th>
                 <th className="hidden w-[20%] px-4 py-2.5 font-medium md:table-cell">
                   Category
                 </th>
-                <th className="w-[22%] px-3 py-2.5 font-medium sm:w-[14%]">
+                <th className="hidden w-[14%] px-3 py-2.5 font-medium sm:table-cell">
                   Status
                 </th>
                 <th className="hidden w-[11%] px-3 py-2.5 font-medium lg:table-cell">
                   Updated
                 </th>
-                <th className="w-[32%] px-4 py-2.5 text-right font-medium sm:w-[22%]">
+                <th className="w-[42%] px-4 py-2.5 text-right font-medium sm:w-[22%]">
                   Actions
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
-              {filteredArticles.map((article, idx) => (
+              {filteredArticles.map((article) => (
                 <tr
                   key={article.id}
-                  className="transition-colors hover:bg-[var(--bg-tint)]/70"
+                  className="transition-colors hover:bg-[var(--bg-surface)]"
                 >
-                  <td className="hidden px-3 py-3 align-middle font-mono-tabular text-[11px] text-[var(--ink-muted)] sm:table-cell">
-                    {String(idx + 1).padStart(2, "0")}
-                  </td>
-                  <td className="px-4 py-3 align-middle">
+                  <td className="py-3 pr-3 align-middle">
                     <div className="min-w-0">
                       <div className="flex items-baseline gap-2">
-                        <span className="shrink-0 font-mono-tabular text-[10px] uppercase text-[var(--ink-muted)]">
-                          {article.kind}
+                        <span className="hidden shrink-0 text-xs text-[var(--ink-muted)] sm:inline">
+                          {article.kind === "faq" ? "FAQ" : "Article"}
                         </span>
-                        <span className="truncate font-medium text-[var(--ink-primary)]">
+                        <span className="font-medium leading-snug text-[var(--ink-primary)] sm:truncate">
                           {article.title}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-[var(--ink-muted)] md:hidden">
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)] md:hidden">
                         {article.category}
+                        <span className="sm:hidden">
+                          {" · "}
+                          <span
+                            className={
+                              article.published
+                                ? "font-medium text-[var(--status-answered)]"
+                                : undefined
+                            }
+                          >
+                            {article.published ? "Published" : "Draft"}
+                          </span>
+                        </span>
                       </p>
                     </div>
                   </td>
                   <td className="hidden px-4 py-3 align-middle text-xs text-[var(--ink-secondary)] md:table-cell">
                     <span className="block truncate">{article.category}</span>
                   </td>
-                  <td className="px-3 py-3 align-middle">
+                  <td className="hidden px-3 py-3 align-middle sm:table-cell">
                     {article.published ? (
-                      <span className="inline-flex items-center rounded-full border border-[var(--status-answered-border)] bg-[var(--status-answered-tint)] px-2 py-0.5 font-mono-tabular text-[10px] uppercase text-[var(--status-answered)]">
+                      <span className="font-medium text-[var(--status-answered)]">
                         Published
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full border border-[var(--status-closed-border)] bg-[var(--status-closed-tint)] px-2 py-0.5 font-mono-tabular text-[10px] uppercase text-[var(--status-closed)]">
+                      <span className="text-[var(--ink-muted)]">
                         Draft
                       </span>
                     )}
                   </td>
-                  <td className="hidden px-3 py-3 align-middle font-mono-tabular text-[11px] text-[var(--ink-muted)] lg:table-cell">
+                  <td className="tabular-nums hidden px-3 py-3 align-middle text-xs text-[var(--ink-muted)] lg:table-cell">
                     {new Date(article.updatedAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -660,7 +647,7 @@ export function KnowledgeBaseManager({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:rounded-[2px]"
+                              className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:rounded"
                             >
                               No
                             </button>

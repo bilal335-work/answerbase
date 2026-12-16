@@ -45,7 +45,7 @@ function renderWithCitationMarkers(text: string) {
   return parts.map((part, idx) => {
     if (/^\[\d+\]$/.test(part)) {
       return (
-        <span key={idx} className="manual-citation-marker mx-0.5 align-baseline">
+        <span key={idx} className="citation-marker mx-0.5 align-baseline">
           {part}
         </span>
       );
@@ -72,7 +72,7 @@ function renderFormattedAnswer(answer: string, mode: AskResponse["mode"]) {
               className={lineIdx > 0 ? "mt-1.5" : undefined}
             >
               {isExtractivePassage ? (
-                <mark className="manual-citation-highlight text-[var(--ink-primary)]">
+                <mark className="citation-highlight text-[var(--ink-primary)]">
                   {renderWithCitationMarkers(line)}
                 </mark>
               ) : (
@@ -128,7 +128,7 @@ export function HelpCentreAsk({
     const trimmed = q.trim();
     if (trimmed.length < 3) {
       setAskError(
-        "Enter at least 3 characters so the manual can match relevant articles."
+        "Enter at least 3 characters so the docs can match relevant articles."
       );
       return;
     }
@@ -218,15 +218,7 @@ export function HelpCentreAsk({
 
   return (
     <section aria-label="Ask a question">
-      <div className="manual-sheet border-[var(--border-strong)] p-4 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-          <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
-            Research desk / Search, ask, or hand off
-          </span>
-          <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
-            Press / to focus query field
-          </span>
-        </div>
+      <div className="rounded-[var(--radius-panel)] bg-[var(--bg-tint)] p-5 sm:p-6">
 
         <form onSubmit={handleSubmit}>
           <label
@@ -236,8 +228,8 @@ export function HelpCentreAsk({
             Ask a question about {productName}
           </label>
           <p className="mt-1 mb-3 text-[12px] text-[var(--ink-secondary)]">
-            Answers quote published entries with numbered citations. Uncovered
-            questions open the team handoff form.
+            Answers quote the published articles and show their sources. If
+            nothing covers your question, you can send it to the team.
           </p>
 
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -259,11 +251,11 @@ export function HelpCentreAsk({
                 }
                 aria-invalid={askError ? true : undefined}
                 aria-describedby={askError ? "help-question-error" : undefined}
-                className="manual-field h-11 w-full bg-[var(--bg-canvas)] pl-10 pr-12 text-[14px]"
+                className="field h-11 w-full pl-10 pr-12 text-sm"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-tint)] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[var(--ink-secondary)] sm:inline-block"
+                className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] text-[var(--ink-secondary)] sm:inline-block"
               >
                 /
               </span>
@@ -273,7 +265,7 @@ export function HelpCentreAsk({
               busy={asking}
               idleLabel="Ask docs"
               busyLabel="Checking docs..."
-              className="manual-btn-primary h-11 min-w-[9.5rem] px-5 text-[13px]"
+              className="btn-primary h-11 min-w-[9.5rem] px-5 text-[13px]"
             />
           </div>
 
@@ -281,7 +273,7 @@ export function HelpCentreAsk({
             <p
               id="help-question-error"
               role="alert"
-              className="mt-3 rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3.5 py-2.5 text-[13px] text-[var(--status-danger)]"
+              className="mt-3 text-sm text-[var(--status-danger)]"
             >
               {askError}
             </p>
@@ -290,11 +282,11 @@ export function HelpCentreAsk({
 
         {isDemo ? (
           <div className="mt-5 border-t border-[var(--border-hairline)] pt-3.5">
-            <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-              Sample index queries
+            <p className="eyebrow-label text-xs text-[var(--ink-muted)]">
+              Try a sample question
             </p>
             <ul className="mt-2 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
-              {DEMO_SAMPLE_QUESTIONS.map((sample, idx) => (
+              {DEMO_SAMPLE_QUESTIONS.map((sample) => (
                 <li key={sample}>
                   <button
                     type="button"
@@ -302,14 +294,9 @@ export function HelpCentreAsk({
                       setQuestion(sample);
                       void runQuestion(sample);
                     }}
-                    className="group flex w-full items-center justify-between gap-3 px-2 py-2 text-left text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)] cursor-pointer"
+                    className="group flex w-full items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-left text-sm text-[var(--ink-secondary)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--ink-primary)] cursor-pointer"
                   >
-                    <span className="flex items-baseline gap-3">
-                      <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-primary)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="group-hover:underline">{sample}</span>
-                    </span>
+                    <span className="group-hover:underline">{sample}</span>
                     <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent-primary)]" />
                   </button>
                 </li>
@@ -320,46 +307,38 @@ export function HelpCentreAsk({
       </div>
 
       {result && result.answered ? (
-        <div className="mt-6 manual-sheet border-[var(--border-strong)] overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
-            <div className="flex items-center gap-2 manual-eyebrow text-[11px] font-semibold text-[var(--accent-primary)]">
+        <div className="mt-8 border-t border-[var(--border-hairline)] pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--accent-primary)]">
               <CheckCircleIcon className="h-4 w-4" />
-              <span>Answered from {productName} manual</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
-              {topScore !== null ? (
-                <span>CONFIDENCE {topScore.toFixed(2)}</span>
-              ) : null}
-              <span>
-                {result.mode === "llm" ? "MODE: LLM" : "MODE: PASSAGES"}
-              </span>
-            </div>
+              <span>Answered from the {productName} docs</span>
+            </p>
+            {topScore !== null ? (
+              <p className="tabular-nums text-xs text-[var(--ink-muted)]">
+                Match score {topScore.toFixed(2)}
+              </p>
+            ) : null}
           </div>
 
           <div className="grid lg:grid-cols-12">
-            <div className="p-5 sm:p-6 lg:col-span-8">
-              <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-                Cited answer
-              </p>
-              <div className="font-editorial mt-3 max-w-[65ch] text-[17px] leading-[1.7] text-[var(--ink-primary)] sm:text-[18px]">
+            <div className="pt-5 lg:col-span-8 lg:pr-10">
+              <div className="max-w-[65ch] text-[17px] leading-[1.7] text-[var(--ink-primary)]">
                 {renderFormattedAnswer(result.answer, result.mode)}
               </div>
             </div>
 
-            <aside className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] p-5 lg:col-span-4 lg:border-t-0 lg:border-l">
-              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5">
-                <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
-                  Margin sources
-                </p>
-                <span className="font-mono-tabular text-[11px] font-semibold text-[var(--ink-primary)]">
-                  {result.citations.length}
+            <aside className="pt-6 lg:col-span-4 lg:pt-5">
+              <p className="text-sm font-semibold">
+                Sources{" "}
+                <span className="tabular-nums font-normal text-[var(--ink-muted)]">
+                  ({result.citations.length})
                 </span>
-              </div>
+              </p>
               <ol className="divide-y divide-[var(--border-hairline)]">
                 {result.citations.map((citation) => (
                   <li key={citation.articleId} className="py-3.5 first:pt-3 last:pb-0">
                     <div className="flex items-start gap-2">
-                      <span className="manual-citation-marker mt-0.5 shrink-0">
+                      <span className="citation-marker mt-0.5 shrink-0">
                         [{citation.number}]
                       </span>
                       <div className="min-w-0">
@@ -372,13 +351,13 @@ export function HelpCentreAsk({
                           </span>
                           <ArrowRightIcon className="h-3 w-3 shrink-0 translate-y-[1px] text-[var(--ink-muted)] group-hover:text-[var(--accent-primary)]" />
                         </Link>
-                        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono-tabular text-[10px] uppercase text-[var(--ink-muted)]">
+                        <div className="tabular-nums mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
                           <span>{citation.category}</span>
-                          <span>Score {citation.score.toFixed(2)}</span>
+                          <span>Match {citation.score.toFixed(2)}</span>
                         </div>
                       </div>
                     </div>
-                    <p className="mt-2 bg-[var(--bg-canvas)] px-2.5 py-2 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
                       &ldquo;{citation.excerpt}&rdquo;
                     </p>
                   </li>
@@ -391,35 +370,29 @@ export function HelpCentreAsk({
 
       {result && !result.answered ? (
         <div className="mt-6 space-y-4">
-          <div className="manual-sheet overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
-              <div className="flex items-center gap-2 manual-eyebrow text-[11px] font-semibold text-[var(--status-open)]">
-                <AlertCircleIcon className="h-4 w-4" />
-                <span>Not covered in the manual</span>
-              </div>
-              <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
-                CONFIDENCE 0.00
-              </span>
-            </div>
-
-            <div className="px-5 py-4">
-              <p className="font-editorial max-w-[65ch] text-[17px] leading-[1.65] text-[var(--ink-primary)]">
+          <div className="border-t border-[var(--border-hairline)] pt-6">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--status-open)]">
+              <AlertCircleIcon className="h-4 w-4" />
+              <span>Not covered in the docs</span>
+            </p>
+            <div className="pt-3">
+              <p className="max-w-[65ch] text-[17px] leading-[1.65] text-[var(--ink-primary)]">
                 {result.answer}
               </p>
             </div>
           </div>
 
           {handoffTicketId ? (
-            <div className="rounded-[3px] border border-[var(--status-answered-border)] bg-[var(--status-answered-tint)] px-5 py-4">
-              <p className="manual-eyebrow text-[10px] font-semibold text-[var(--status-answered)]">
-                Handoff recorded
+            <div className="rounded-[var(--radius-panel)] bg-[var(--status-answered-tint)] px-5 py-4">
+              <p className="text-sm font-semibold text-[var(--status-answered)]">
+                Sent
               </p>
               <p className="mt-1 text-[14px] font-semibold text-[var(--ink-primary)]">
                 Sent to the {productName} support team.
               </p>
               <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
                 Your question is in the team inbox (reference{" "}
-                <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
+                <span className="tabular-nums font-semibold text-[var(--ink-primary)]">
                   {handoffTicketId.slice(0, 8)}
                 </span>
                 ).
@@ -431,23 +404,12 @@ export function HelpCentreAsk({
           ) : (
             <form
               onSubmit={handleHandoffSubmit}
-              className="rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-tint)] overflow-hidden"
+              className="rounded-[var(--radius-panel)] bg-[var(--bg-tint)] p-5 sm:p-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-3">
-                <div>
-                  <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
-                    Human handoff desk
-                  </p>
-                  <p className="mt-0.5 text-[14px] font-semibold text-[var(--ink-primary)]">
-                    Send this question to the {productName} team
-                  </p>
-                </div>
-                <span className="rounded-full border border-[var(--status-open-border)] bg-[var(--status-open-tint)] px-2 py-0.5 font-mono-tabular text-[10px] uppercase text-[var(--status-open)]">
-                  Direct to inbox
-                </span>
-              </div>
-
-              <div className="space-y-4 p-5">
+              <p className="text-[15px] font-semibold">
+                Send this question to the {productName} team
+              </p>
+              <div className="mt-4 space-y-4">
                 <div>
                   <label
                     htmlFor="handoff-question"
@@ -461,7 +423,7 @@ export function HelpCentreAsk({
                     required
                     value={handoffQuestion}
                     onChange={(e) => setHandoffQuestion(e.target.value)}
-                    className="manual-field mt-1.5 w-full px-3 py-2 text-[13px]"
+                    className="field mt-1.5 w-full px-3 py-2 text-[13px]"
                   />
                 </div>
 
@@ -491,7 +453,7 @@ export function HelpCentreAsk({
                     aria-invalid={handoffEmailError ? true : undefined}
                     aria-describedby={handoffEmailError ? "handoff-email-error" : undefined}
                     placeholder="sam@harbourline.co.uk"
-                    className="manual-field mt-1.5 h-9 w-full px-3 text-[13px]"
+                    className="field mt-1.5 h-9 w-full px-3 text-[13px]"
                   />
                   {handoffEmailError ? (
                     <p
@@ -507,7 +469,7 @@ export function HelpCentreAsk({
                 {handoffError ? (
                   <p
                     role="alert"
-                    className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+                    className="text-sm text-[var(--status-danger)]"
                   >
                     {handoffError}
                   </p>
@@ -519,7 +481,7 @@ export function HelpCentreAsk({
                     busy={submittingHandoff}
                     idleLabel="Send to support team"
                     busyLabel="Sending to team..."
-                    className="manual-btn-primary h-9 min-w-[11.5rem] px-4 text-[13px]"
+                    className="btn-primary h-9 min-w-[11.5rem] px-4 text-[13px]"
                   />
                 </div>
               </div>
