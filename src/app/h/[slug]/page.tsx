@@ -94,7 +94,7 @@ export default async function PublicHelpCentrePage({
             </em>{" "}
             with {workspace.productName}?
           </h1>
-          <p className="mt-2.5 max-w-2xl text-[14px] leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-2.5 max-w-[65ch] text-[14px] leading-relaxed text-[var(--ink-secondary)]">
             {workspace.description ||
               `Search ${workspace.productName} docs and FAQs. Answers come straight from published articles with links to sources.`}
           </p>
@@ -126,7 +126,14 @@ export default async function PublicHelpCentrePage({
 
           {grouped.size === 0 ? (
             <div className="border-b border-[var(--border-hairline)] py-8 text-sm text-[var(--ink-secondary)]">
-              No help articles have been published in this workspace yet.
+              Nothing is published here yet. You can still{" "}
+              <a
+                href="#help-question"
+                className="font-medium text-[var(--accent-cobalt)] hover:underline"
+              >
+                ask a question above
+              </a>{" "}
+              to reach the team directly.
             </div>
           ) : (
             <div className="divide-y divide-[var(--border-hairline)]">

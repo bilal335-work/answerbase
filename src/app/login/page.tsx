@@ -26,14 +26,19 @@ export default function LoginPage() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setError(data.error ?? "Sign in failed.");
+        setError(
+          data.error ??
+            "Sign in failed. Check your details and try again, your entries are still in the form."
+        );
         setLoading(false);
         return;
       }
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Network error while signing in.");
+      setError(
+        "Could not reach the server to sign in. Check your connection and try again, your entries are still in the form."
+      );
       setLoading(false);
     }
   }
@@ -77,6 +82,7 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -95,6 +101,7 @@ export default function LoginPage() {
               <input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -103,7 +110,10 @@ export default function LoginPage() {
             </div>
 
             {error ? (
-              <p className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]">
+              <p
+                role="alert"
+                className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+              >
                 {error}
               </p>
             ) : null}

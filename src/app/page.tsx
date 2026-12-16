@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { BeforeAfter } from "@/components/before-after";
 import { DemoLoginButton } from "@/components/demo-login-button";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
 import { Logo, LogoMark } from "@/components/logo";
@@ -210,61 +211,17 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-4 py-3">
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                  Visitor question
-                </p>
-                <p className="mt-1 text-[14px] font-medium text-[var(--ink-primary)]">
-                  {artefactQuestion}
-                </p>
-              </div>
-
-              <div className="px-4 py-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent-cobalt)]">
-                  Grounded response
-                </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-primary)]">
-                  From &ldquo;{artefactCitations[0].title}&rdquo;{" "}
-                  <span className="font-mono font-semibold text-[var(--accent-cobalt)]">
-                    [1]
-                  </span>
-                  : {artefactCitations[0].excerpt}
-                </p>
-              </div>
-
-              <div className="border-t border-[var(--border-hairline)]">
-                <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-4 py-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                    Cited sources
-                  </span>
-                </div>
-                <ol className="divide-y divide-[var(--border-hairline)]">
-                  {artefactCitations.map((source) => (
-                    <li key={source.slug} className="px-4 py-3">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <Link
-                          href={`/h/${demoSlug}/articles/${source.slug}`}
-                          className="group inline-flex items-baseline gap-2 text-[13px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent-cobalt)]"
-                        >
-                          <span className="font-mono text-[12px] text-[var(--accent-cobalt)]">
-                            [{source.number}]
-                          </span>
-                          <span className="group-hover:underline">
-                            {source.title}
-                          </span>
-                        </Link>
-                        <span className="shrink-0 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
-                          {source.category}
-                        </span>
-                      </div>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                        &ldquo;{source.excerpt}&rdquo;
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+              <BeforeAfter
+                question={artefactQuestion}
+                answerTitle={artefactCitations[0].title}
+                answerExcerpt={artefactCitations[0].excerpt}
+                citations={artefactCitations}
+                demoSlug={demoSlug}
+              />
             </div>
+            <p className="mt-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
+              Drag to compare. Fictional Fieldnote demo content.
+            </p>
           </div>
         </section>
 
@@ -295,7 +252,7 @@ export default async function HomePage() {
                     {item.title}
                   </h2>
                 </div>
-                <p className="text-[13px] leading-relaxed text-[var(--ink-secondary)] sm:col-span-7">
+                <p className="max-w-[68ch] text-[13px] leading-relaxed text-[var(--ink-secondary)] sm:col-span-7">
                   {item.detail}
                 </p>
               </li>

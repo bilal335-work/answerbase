@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { PlusIcon } from "@/components/icons";
 import {
@@ -36,6 +36,9 @@ interface EditorState {
   published: boolean;
 }
 
+const KB_FILTERS_STORAGE_KEY = "answerbase-kb-filters";
+const KB_SCROLL_STORAGE_KEY = "answerbase-kb-scroll";
+
 const EMPTY_EDITOR: EditorState = {
   mode: "create",
   title: "",
@@ -57,11 +60,88 @@ export function KnowledgeBaseManager({
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [filtersHydrated, setFiltersHydrated] = useState(false);
+  const scrollRestoredRef = useRef(false);
+  const scrollSavedOnClickRef = useRef(false);
 
   const categories = useMemo(() => {
     const set = new Set(articles.map((a) => a.category));
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [articles]);
+
+  function saveScrollPosition() {
+    try {
+      window.sessionStorage.setItem(
+        KB_SCROLL_STORAGE_KEY,
+        String(window.scrollY)
+      );
+    } catch {
+      // Ignore storage failures in restricted browsing modes.
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(KB_FILTERS_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          category?: unknown;
+          searchTerm?: unknown;
+        };
+        if (
+          typeof parsed.category === "string" &&
+          (parsed.category === "All" || categories.includes(parsed.category))
+        ) {
+          setSelectedCategory(parsed.category);
+        }
+        if (typeof parsed.searchTerm === "string") {
+          setSearchTerm(parsed.searchTerm);
+        }
+      }
+    } catch {
+      // Ignore malformed or unavailable sessionStorage.
+    }
+    setFiltersHydrated(true);
+
+    return () => {
+      if (!scrollSavedOnClickRef.current) {
+        saveScrollPosition();
+      }
+    };
+    // Run only on mount/unmount to avoid overwriting user changes before hydration.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!filtersHydrated) return;
+    try {
+      window.sessionStorage.setItem(
+        KB_FILTERS_STORAGE_KEY,
+        JSON.stringify({ category: selectedCategory, searchTerm })
+      );
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [selectedCategory, searchTerm, filtersHydrated]);
+
+  useEffect(() => {
+    if (!filtersHydrated || scrollRestoredRef.current) return;
+    scrollRestoredRef.current = true;
+    try {
+      const raw = window.sessionStorage.getItem(KB_SCROLL_STORAGE_KEY);
+      if (!raw) return;
+      window.sessionStorage.removeItem(KB_SCROLL_STORAGE_KEY);
+      const y = Number(raw);
+      if (Number.isFinite(y) && y > 0) {
+        window.requestAnimationFrame(() => {
+          window.scrollTo(0, y);
+        });
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [filtersHydrated]);
 
   const categoryTabs = useMemo(
     () => [
@@ -144,7 +224,10 @@ export function KnowledgeBaseManager({
         error?: string;
       };
       if (!res.ok || !data.article) {
-        setFormError(data.error ?? "Couldn't save this entry.");
+        setFormError(
+          data.error ??
+            "Could not save this entry. Check the fields and try again, your draft is still open."
+        );
         setSaving(false);
         return;
       }
@@ -159,18 +242,29 @@ export function KnowledgeBaseManager({
       setEditor(null);
       setSaving(false);
     } catch {
-      setFormError("Network error while saving.");
+      setFormError(
+        "Could not reach the server to save. Check your connection and try again, your draft is still open."
+      );
       setSaving(false);
     }
   }
 
   async function handleDelete(id: string) {
     setDeletingId(id);
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/articles/${id}`, { method: "DELETE" });
       if (res.ok) {
         setArticles((prev) => prev.filter((item) => item.id !== id));
+      } else {
+        setDeleteError(
+          "Could not delete that entry. It is still in the list, try again in a moment."
+        );
       }
+    } catch {
+      setDeleteError(
+        "Could not reach the server to delete. Check your connection and try again, the entry is still in the list."
+      );
     } finally {
       setDeletingId(null);
       setConfirmDeleteId(null);
@@ -207,17 +301,10 @@ export function KnowledgeBaseManager({
           onSubmit={handleSave}
           className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)]"
         >
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
+          <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
             <h2 className="text-[14px] font-semibold text-[var(--ink-primary)]">
               {editor.mode === "create" ? "New knowledge base entry" : "Edit entry"}
             </h2>
-            <button
-              type="button"
-              onClick={() => setEditor(null)}
-              className="text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
-            >
-              Cancel
-            </button>
           </div>
 
           <div className="space-y-4 p-5">
@@ -307,7 +394,10 @@ export function KnowledgeBaseManager({
             </div>
 
             {formError ? (
-              <p className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]">
+              <p
+                role="alert"
+                className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+              >
                 {formError}
               </p>
             ) : null}
@@ -331,7 +421,7 @@ export function KnowledgeBaseManager({
               <button
                 type="submit"
                 disabled={saving}
-                className="h-8 rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
+                className="h-8 min-w-[7rem] rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
               >
                 {saving
                   ? "Saving..."
@@ -360,11 +450,47 @@ export function KnowledgeBaseManager({
         />
       </div>
 
+      {deleteError ? (
+        <p
+          role="alert"
+          className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+        >
+          {deleteError}
+        </p>
+      ) : null}
+
       {filteredArticles.length === 0 ? (
         <div className="rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
-          <p className="text-[13px] text-[var(--ink-secondary)]">
-            No articles match this filter yet.
-          </p>
+          {articles.length === 0 ? (
+            <div className="mx-auto max-w-md space-y-3">
+              <p className="text-[13px] text-[var(--ink-secondary)]">
+                No articles yet. Published entries are what answer visitor questions on your public help centre.
+              </p>
+              <button
+                type="button"
+                onClick={openCreate}
+                className="inline-flex h-8 items-center rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-cobalt-hover)] cursor-pointer"
+              >
+                Write your first article
+              </button>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-md space-y-3">
+              <p className="text-[13px] text-[var(--ink-secondary)]">
+                Nothing matches the current category or search.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("All");
+                  setSearchTerm("");
+                }}
+                className="inline-flex h-8 items-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-tint)] cursor-pointer"
+              >
+                Clear search and filters
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
@@ -434,6 +560,10 @@ export function KnowledgeBaseManager({
                       {article.published ? (
                         <Link
                           href={`/h/${workspaceSlug}/articles/${article.slug}`}
+                          onClick={() => {
+                            scrollSavedOnClickRef.current = true;
+                            saveScrollPosition();
+                          }}
                           className="hidden text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline sm:inline"
                         >
                           View
@@ -446,30 +576,33 @@ export function KnowledgeBaseManager({
                       >
                         Edit
                       </button>
-                      {confirmDeleteId === article.id ? (
-                        <span className="inline-flex items-center gap-2">
-                          <HoldToConfirmButton
-                            loading={deletingId === article.id}
-                            onConfirm={() => void handleDelete(article.id)}
-                            ariaLabel="Hold to delete this article, or press Enter twice"
-                          />
+                      <span className="ml-1 inline-flex items-center border-l border-[var(--border-hairline)] pl-3">
+                        {confirmDeleteId === article.id ? (
+                          <span className="inline-flex items-center gap-2">
+                            <HoldToConfirmButton
+                              loading={deletingId === article.id}
+                              onConfirm={() => void handleDelete(article.id)}
+                              ariaLabel={`Hold to delete ${article.title}, or press Enter twice`}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:rounded-[4px]"
+                            >
+                              No
+                            </button>
+                          </span>
+                        ) : (
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:rounded-[4px]"
+                            aria-label={`Delete ${article.title}`}
+                            onClick={() => setConfirmDeleteId(article.id)}
+                            className="text-[var(--ink-muted)] hover:text-[var(--status-danger)] cursor-pointer"
                           >
-                            No
+                            Delete
                           </button>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(article.id)}
-                          className="text-[var(--ink-muted)] hover:text-[var(--status-danger)] cursor-pointer"
-                        >
-                          Delete
-                        </button>
-                      )}
+                        )}
+                      </span>
                     </div>
                   </td>
                 </tr>

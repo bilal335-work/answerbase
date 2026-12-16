@@ -139,6 +139,19 @@ body {
   transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Press feedback so buttons never feel dead. */
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition-property: transform, color, background-color, border-color, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mi-toggle-track,
   .mi-toggle-knob-pos,

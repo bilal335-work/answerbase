@@ -55,6 +55,7 @@ export function HelpCentreAsk({
   const [handoffQuestion, setHandoffQuestion] = useState("");
   const [submittingHandoff, setSubmittingHandoff] = useState(false);
   const [handoffError, setHandoffError] = useState<string | null>(null);
+  const [handoffEmailError, setHandoffEmailError] = useState<string | null>(null);
   const [handoffTicketId, setHandoffTicketId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,7 +99,10 @@ export function HelpCentreAsk({
 
       const data = (await res.json()) as AskResponse & { error?: string };
       if (!res.ok) {
-        setAskError(data.error ?? "Couldn't answer your question right now.");
+        setAskError(
+          data.error ??
+            "Could not answer your question right now. Try again in a moment, your question is still in the box."
+        );
         setAsking(false);
         return;
       }
@@ -107,7 +111,9 @@ export function HelpCentreAsk({
       setHandoffQuestion(trimmed);
       setAsking(false);
     } catch {
-      setAskError("Network error while searching help articles.");
+      setAskError(
+        "Could not reach the help centre. Check your connection and try again, your question is still in the box."
+      );
       setAsking(false);
     }
   }
@@ -139,7 +145,10 @@ export function HelpCentreAsk({
         error?: string;
       };
       if (!res.ok) {
-        setHandoffError(data.error ?? "Couldn't submit your question.");
+        setHandoffError(
+          data.error ??
+            "Could not send your question right now. Try again in a moment, your message is still in the form."
+        );
         setSubmittingHandoff(false);
         return;
       }
@@ -147,7 +156,9 @@ export function HelpCentreAsk({
       setHandoffTicketId(data.ticketId ?? "sent");
       setSubmittingHandoff(false);
     } catch {
-      setHandoffError("Network error while sending to the support team.");
+      setHandoffError(
+        "Could not reach the support inbox. Check your connection and try again, your message is still in the form."
+      );
       setSubmittingHandoff(false);
     }
   }
@@ -160,9 +171,16 @@ export function HelpCentreAsk({
   return (
     <section aria-label="Ask a question">
       <form onSubmit={handleSubmit}>
-        <label htmlFor="help-question" className="sr-only">
+        <label
+          htmlFor="help-question"
+          className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]"
+        >
           Ask a question about {productName}
         </label>
+        <p className="mb-2 text-xs text-[var(--ink-muted)]">
+          Answers cite published articles. If the docs do not cover it, you can
+          hand the question to the team.
+        </p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
@@ -172,7 +190,11 @@ export function HelpCentreAsk({
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder={`Ask anything about ${productName}...`}
+              placeholder={
+                isDemo
+                  ? "e.g. Does Fieldnote work offline in basements?"
+                  : `e.g. How do I get started with ${productName}?`
+              }
               className="h-11 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-10 pr-16 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
             />
             <span
@@ -187,7 +209,7 @@ export function HelpCentreAsk({
             busy={asking}
             idleLabel="Ask docs"
             busyLabel="Checking docs..."
-            className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
+            className="inline-flex h-11 min-w-[9.5rem] items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
           />
         </div>
       </form>
@@ -223,7 +245,10 @@ export function HelpCentreAsk({
       ) : null}
 
       {askError ? (
-        <div className="mt-4 rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-4 py-3 text-[13px] text-[var(--status-danger)]">
+        <div
+          role="alert"
+          className="mt-4 rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-4 py-3 text-[13px] text-[var(--status-danger)]"
+        >
           {askError}
         </div>
       ) : null}
@@ -245,8 +270,10 @@ export function HelpCentreAsk({
             </div>
           </div>
 
-          <div className="px-5 py-5 text-[14px] leading-[1.7] text-[var(--ink-primary)] whitespace-pre-line">
-            {result.answer}
+          <div className="px-5 py-5">
+            <p className="max-w-[65ch] text-[14px] leading-[1.7] text-[var(--ink-primary)] whitespace-pre-line">
+              {result.answer}
+            </p>
           </div>
 
           <div className="border-t border-[var(--border-hairline)]">
@@ -279,7 +306,7 @@ export function HelpCentreAsk({
                       <span>SCORE {citation.score.toFixed(2)}</span>
                     </div>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-1.5 max-w-[65ch] text-xs leading-relaxed text-[var(--ink-secondary)]">
                     &ldquo;{citation.excerpt}&rdquo;
                   </p>
                 </li>
@@ -302,7 +329,7 @@ export function HelpCentreAsk({
           </div>
 
           <div className="px-5 py-4">
-            <p className="text-[14px] leading-relaxed text-[var(--ink-primary)]">
+            <p className="max-w-[65ch] text-[14px] leading-relaxed text-[var(--ink-primary)]">
               {result.answer}
             </p>
           </div>
@@ -365,14 +392,35 @@ export function HelpCentreAsk({
                   id="handoff-email"
                   type="email"
                   value={handoffEmail}
-                  onChange={(e) => setHandoffEmail(e.target.value)}
+                  onChange={(e) => {
+                    setHandoffEmail(e.target.value);
+                    setHandoffEmailError(null);
+                  }}
+                  onBlur={(e) => {
+                    const value = e.target.value.trim();
+                    setHandoffEmailError(
+                      value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+                        ? "That email looks incomplete. Check it, or leave it blank and the team will still see your question."
+                        : null
+                    );
+                  }}
+                  aria-invalid={handoffEmailError ? true : undefined}
+                  aria-describedby={handoffEmailError ? "handoff-email-error" : undefined}
                   placeholder="sam@harbourline.co.uk"
                   className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
                 />
               </div>
 
+              {handoffEmailError ? (
+                <p id="handoff-email-error" role="alert" className="text-xs text-[var(--status-danger)]">
+                  {handoffEmailError}
+                </p>
+              ) : null}
+
               {handoffError ? (
-                <p className="text-xs text-[var(--status-danger)]">{handoffError}</p>
+                <p role="alert" className="text-xs text-[var(--status-danger)]">
+                  {handoffError}
+                </p>
               ) : null}
 
               <ProgressButton
@@ -380,7 +428,7 @@ export function HelpCentreAsk({
                 busy={submittingHandoff}
                 idleLabel="Send to support team"
                 busyLabel="Sending to team..."
-                className="inline-flex h-9 items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
+                className="inline-flex h-9 min-w-[11rem] items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
               />
             </form>
           )}

@@ -98,7 +98,14 @@ export default async function DashboardAnalyticsPage() {
           <div className="p-5">
             {stats.topTopics.length === 0 ? (
               <p className="text-[13px] text-[var(--ink-secondary)]">
-                No questions recorded yet.
+                No questions recorded yet. Topics appear after visitors ask on your{" "}
+                <Link
+                  href={`/h/${session.workspace.slug}`}
+                  className="font-medium text-[var(--accent-cobalt)] hover:underline"
+                >
+                  public help centre
+                </Link>
+                .
               </p>
             ) : (
               <ul className="space-y-4">
@@ -192,7 +199,14 @@ export default async function DashboardAnalyticsPage() {
 
         {stats.recentEvents.length === 0 ? (
           <p className="p-5 text-[13px] text-[var(--ink-secondary)]">
-            Questions asked on your public help centre will appear here.
+            Questions appear here after visitors ask on your{" "}
+            <Link
+              href={`/h/${session.workspace.slug}`}
+              className="font-medium text-[var(--accent-cobalt)] hover:underline"
+            >
+              public help centre
+            </Link>
+            .
           </p>
         ) : (
           <div className="overflow-x-auto">

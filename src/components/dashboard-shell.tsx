@@ -109,10 +109,11 @@ export function DashboardShell({
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    aria-current={item.match ? "page" : undefined}
                     onClick={() => setMobileMenuOpen(false)}
                     className={`flex h-9 items-center justify-between border-l-2 px-3.5 text-[13px] transition-colors ${
                       item.match
-                        ? "border-l-[var(--accent-cobalt)] bg-[var(--accent-cobalt-tint)] font-medium text-[var(--accent-cobalt)]"
+                        ? "border-l-[var(--accent-cobalt)] bg-[var(--accent-cobalt-tint)] font-semibold text-[var(--accent-cobalt)]"
                         : "border-l-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-tint-hover)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
@@ -240,9 +241,10 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={item.match ? "page" : undefined}
                 className={`flex h-9 items-center justify-center gap-1.5 px-2 text-[12px] ${
                   item.match
-                    ? "bg-[var(--accent-cobalt-tint)] font-medium text-[var(--accent-cobalt)]"
+                    ? "bg-[var(--accent-cobalt-tint)] font-semibold text-[var(--accent-cobalt)]"
                     : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)]"
                 }`}
               >

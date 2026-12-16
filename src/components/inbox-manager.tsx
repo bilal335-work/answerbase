@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRightIcon } from "@/components/icons";
@@ -56,6 +56,9 @@ function formatDateTime(iso: string) {
   });
 }
 
+const INBOX_STATE_STORAGE_KEY = "answerbase-inbox-state";
+const VALID_FILTERS = new Set(["all", "open", "replied", "closed"]);
+
 export function InboxManager({
   workspaceSlug,
   initialTickets,
@@ -83,6 +86,48 @@ export function InboxManager({
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedNoticeId, setSavedNoticeId] = useState<string | null>(null);
   const [errorById, setErrorById] = useState<Record<string, string>>({});
+  const [stateHydrated, setStateHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(INBOX_STATE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          filter?: unknown;
+          selectedId?: unknown;
+        };
+        if (
+          typeof parsed.filter === "string" &&
+          VALID_FILTERS.has(parsed.filter)
+        ) {
+          setFilter(parsed.filter as "all" | "open" | "replied" | "closed");
+        }
+        if (
+          typeof parsed.selectedId === "string" &&
+          tickets.some((t) => t.id === parsed.selectedId)
+        ) {
+          setSelectedId(parsed.selectedId);
+        }
+      }
+    } catch {
+      // Ignore malformed or unavailable sessionStorage.
+    }
+    setStateHydrated(true);
+    // Run only once on mount before writing back state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!stateHydrated) return;
+    try {
+      window.sessionStorage.setItem(
+        INBOX_STATE_STORAGE_KEY,
+        JSON.stringify({ filter, selectedId })
+      );
+    } catch {
+      // Ignore storage failures.
+    }
+  }, [filter, selectedId, stateHydrated]);
 
   const visibleTickets = useMemo(() => {
     if (filter === "all") return tickets;
@@ -123,7 +168,9 @@ export function InboxManager({
       if (!res.ok || !data.ticket) {
         setErrorById((prev) => ({
           ...prev,
-          [ticketId]: data.error ?? "Couldn't save reply.",
+          [ticketId]:
+            data.error ??
+            "Could not save reply. Try again in a moment, your reply draft is still here.",
         }));
         setSavingId(null);
         return;
@@ -144,7 +191,8 @@ export function InboxManager({
     } catch {
       setErrorById((prev) => ({
         ...prev,
-        [ticketId]: "Network error while saving ticket.",
+        [ticketId]:
+          "Could not reach the server to save. Check your connection and try again, your reply draft is still here.",
       }));
       setSavingId(null);
     }
@@ -192,9 +240,35 @@ export function InboxManager({
 
       {visibleTickets.length === 0 ? (
         <div className="rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
-          <p className="text-[13px] text-[var(--ink-secondary)]">
-            No {filter === "all" ? "" : `${filter} `}tickets in this inbox yet.
-          </p>
+          {tickets.length === 0 ? (
+            <div className="mx-auto max-w-md space-y-3">
+              <p className="text-[13px] text-[var(--ink-secondary)]">
+                No tickets yet. Uncovered visitor questions from your public help centre land here for a human reply.
+              </p>
+              <Link
+                href={`/h/${workspaceSlug}`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-tint)]"
+              >
+                <span>Open /h/{workspaceSlug}</span>
+                <ArrowUpRightIcon className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-md space-y-3">
+              <p className="text-[13px] text-[var(--ink-secondary)]">
+                {filter === "open"
+                  ? "All caught up. No open tickets right now."
+                  : `No ${filter} tickets right now.`}
+              </p>
+              <button
+                type="button"
+                onClick={() => setFilter("all")}
+                className="inline-flex h-8 items-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-tint)] cursor-pointer"
+              >
+                Show all tickets
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
@@ -216,6 +290,7 @@ export function InboxManager({
                   <li key={ticket.id}>
                     <button
                       type="button"
+                      aria-current={isSelected ? "true" : undefined}
                       onClick={() => {
                         setSelectedId(ticket.id);
                         setSavedNoticeId(null);
@@ -239,7 +314,11 @@ export function InboxManager({
                         </span>
                       </div>
 
-                      <p className="mt-1.5 line-clamp-2 text-[13px] font-medium leading-snug text-[var(--ink-primary)]">
+                      <p
+                        className={`mt-1.5 line-clamp-2 text-[13px] leading-snug text-[var(--ink-primary)] ${
+                          isSelected ? "font-semibold" : "font-medium"
+                        }`}
+                      >
                         {ticket.question}
                       </p>
 
@@ -357,7 +436,10 @@ export function InboxManager({
                         </span>
                       ) : null}
                       {errorById[activeTicket.id] ? (
-                        <span className="text-xs text-[var(--status-danger)]">
+                        <span
+                          role="alert"
+                          className="text-xs text-[var(--status-danger)]"
+                        >
                           {errorById[activeTicket.id]}
                         </span>
                       ) : null}
@@ -365,7 +447,7 @@ export function InboxManager({
                         type="button"
                         disabled={savingId === activeTicket.id}
                         onClick={() => void handleSaveTicket(activeTicket.id)}
-                        className="h-8 rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
+                        className="h-8 min-w-[6.5rem] rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
                       >
                         {savingId === activeTicket.id ? "Saving..." : "Save reply"}
                       </button>

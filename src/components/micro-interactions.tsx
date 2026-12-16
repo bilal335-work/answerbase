@@ -446,10 +446,10 @@ export function FilterTabs<T extends string = string>({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(item.value)}
-            className={`mi-tab-button relative z-10 h-8 px-3 text-xs font-medium cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:ring-inset ${
+            className={`mi-tab-button relative z-10 h-8 px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:ring-inset ${
               isActive
-                ? `${pill.ready ? "" : "bg-[var(--ink-primary)] "}text-white`
-                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
+                ? `${pill.ready ? "" : "bg-[var(--ink-primary)] "}font-semibold text-white`
+                : "font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
             }`}
           >
             {item.label}{" "}

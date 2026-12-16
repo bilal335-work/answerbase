@@ -96,7 +96,7 @@ export default async function PublicArticlePage({
       </header>
 
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
-        <article className="mx-auto max-w-2xl">
+        <article className="mx-auto max-w-[68ch]">
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]"
@@ -146,7 +146,7 @@ export default async function PublicArticlePage({
         </article>
 
         {siblingArticles.length > 0 ? (
-          <aside className="mx-auto mt-10 max-w-2xl">
+          <aside className="mx-auto mt-10 max-w-[68ch]">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               More in {article.category}
             </h2>

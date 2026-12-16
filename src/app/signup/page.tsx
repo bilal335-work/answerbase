@@ -14,6 +14,7 @@ export default function SignupPage() {
   const [productName, setProductName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,14 +35,19 @@ export default function SignupPage() {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setError(data.error ?? "Couldn't create workspace.");
+        setError(
+          data.error ??
+            "Could not create workspace. Check your details and try again, your entries are still in the form."
+        );
         setLoading(false);
         return;
       }
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Network error while creating your workspace.");
+      setError(
+        "Could not reach the server to create your workspace. Check your connection and try again, your entries are still in the form."
+      );
       setLoading(false);
     }
   }
@@ -85,6 +91,7 @@ export default function SignupPage() {
               <input
                 id="name"
                 type="text"
+                autoComplete="name"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -103,12 +110,31 @@ export default function SignupPage() {
               <input
                 id="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                }}
+                onBlur={(e) => {
+                  const value = e.target.value.trim();
+                  setEmailError(
+                    value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+                      ? "That email looks incomplete. It should look like claire@yourapp.com."
+                      : null
+                  );
+                }}
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailError ? "email-error" : undefined}
                 placeholder="claire@yourapp.com"
                 className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
               />
+              {emailError ? (
+                <p id="email-error" role="alert" className="mt-1.5 text-xs text-[var(--status-danger)]">
+                  {emailError}
+                </p>
+              ) : null}
             </div>
 
             <div>
@@ -121,12 +147,18 @@ export default function SignupPage() {
               <input
                 id="password"
                 type="password"
+                autoComplete="new-password"
                 required
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
               />
+              <p className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]" aria-live="polite">
+                {password.length >= 8
+                  ? "Length looks good."
+                  : `${Math.max(0, 8 - password.length)} more characters needed.`}
+              </p>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -140,6 +172,7 @@ export default function SignupPage() {
                 <input
                   id="workspaceName"
                   type="text"
+                  autoComplete="organization"
                   required
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
@@ -167,7 +200,10 @@ export default function SignupPage() {
             </div>
 
             {error ? (
-              <p className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]">
+              <p
+                role="alert"
+                className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+              >
                 {error}
               </p>
             ) : null}

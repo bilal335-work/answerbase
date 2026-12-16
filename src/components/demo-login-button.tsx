@@ -50,7 +50,7 @@ export function DemoLoginButton({
         type="button"
         onClick={handleDemoLogin}
         disabled={loading}
-        className={`inline-flex items-center justify-center rounded-[6px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 cursor-pointer ${variantClasses} ${className}`}
+        className={`inline-flex min-w-[13.5rem] items-center justify-center rounded-[6px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 cursor-pointer ${variantClasses} ${className}`}
       >
         {loading ? "Signing into Fieldnote demo..." : label}
       </button>
