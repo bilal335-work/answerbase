@@ -40,6 +40,52 @@ const DEMO_SAMPLE_QUESTIONS = [
   "Do you have an Apple Watch app?",
 ];
 
+function renderWithCitationMarkers(text: string) {
+  const parts = text.split(/(\[\d+\])/g);
+  return parts.map((part, idx) => {
+    if (/^\[\d+\]$/.test(part)) {
+      return (
+        <span key={idx} className="manual-citation-marker mx-0.5 align-baseline">
+          {part}
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function renderFormattedAnswer(answer: string, mode: AskResponse["mode"]) {
+  const blocks = answer.split(/\n{2,}/);
+  return blocks.map((block, blockIdx) => {
+    const lines = block.split("\n");
+    return (
+      <div key={blockIdx} className={blockIdx > 0 ? "mt-4" : undefined}>
+        {lines.map((line, lineIdx) => {
+          const isExtractivePassage =
+            mode === "extractive" &&
+            line.trim().length > 0 &&
+            !/^(From|Related note from)\s+".+"\s+\[\d+\]:$/.test(line.trim());
+
+          return (
+            <p
+              key={lineIdx}
+              className={lineIdx > 0 ? "mt-1.5" : undefined}
+            >
+              {isExtractivePassage ? (
+                <mark className="manual-citation-highlight text-[var(--ink-primary)]">
+                  {renderWithCitationMarkers(line)}
+                </mark>
+              ) : (
+                renderWithCitationMarkers(line)
+              )}
+            </p>
+          );
+        })}
+      </div>
+    );
+  });
+}
+
 export function HelpCentreAsk({
   workspaceSlug,
   productName,
@@ -81,7 +127,9 @@ export function HelpCentreAsk({
   async function runQuestion(q: string) {
     const trimmed = q.trim();
     if (trimmed.length < 3) {
-      setAskError("Please enter a question with at least 3 characters.");
+      setAskError(
+        "Enter at least 3 characters so the manual can match relevant articles."
+      );
       return;
     }
 
@@ -170,99 +218,117 @@ export function HelpCentreAsk({
 
   return (
     <section aria-label="Ask a question">
-      <form onSubmit={handleSubmit}>
-        <label
-          htmlFor="help-question"
-          className="mb-1.5 block text-xs font-medium text-[var(--ink-secondary)]"
-        >
-          Ask a question about {productName}
-        </label>
-        <p className="mb-2 text-xs text-[var(--ink-muted)]">
-          Answers cite published articles. If the docs do not cover it, you can
-          hand the question to the team.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
-            <input
-              ref={inputRef}
-              id="help-question"
-              type="text"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder={
-                isDemo
-                  ? "e.g. Does Fieldnote work offline in basements?"
-                  : `e.g. How do I get started with ${productName}?`
-              }
-              className="h-11 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-10 pr-16 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-tint)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] sm:inline-block"
-            >
-              /
-            </span>
-          </div>
-          <ProgressButton
-            type="submit"
-            busy={asking}
-            idleLabel="Ask docs"
-            busyLabel="Checking docs..."
-            className="inline-flex h-11 min-w-[9.5rem] items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
-          />
+      <div className="manual-sheet border-[var(--border-strong)] p-4 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+          <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+            Research desk / Search, ask, or hand off
+          </span>
+          <span className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+            Press / to focus query field
+          </span>
         </div>
-      </form>
 
-      {isDemo ? (
-        <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-            Sample questions
+        <form onSubmit={handleSubmit}>
+          <label
+            htmlFor="help-question"
+            className="block text-[13px] font-semibold text-[var(--ink-primary)]"
+          >
+            Ask a question about {productName}
+          </label>
+          <p className="mt-1 mb-3 text-[12px] text-[var(--ink-secondary)]">
+            Answers quote published entries with numbered citations. Uncovered
+            questions open the team handoff form.
           </p>
-          <ul className="mt-1.5 divide-y divide-[var(--border-hairline)]">
-            {DEMO_SAMPLE_QUESTIONS.map((sample, idx) => (
-              <li key={sample}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuestion(sample);
-                    void runQuestion(sample);
-                  }}
-                  className="group flex w-full items-center justify-between gap-3 py-1.5 text-left text-[13px] text-[var(--ink-secondary)] hover:text-[var(--accent-cobalt)] cursor-pointer"
-                >
-                  <span className="flex items-baseline gap-2.5">
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span className="group-hover:underline">{sample}</span>
-                  </span>
-                  <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent-cobalt)]" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
 
-      {askError ? (
-        <div
-          role="alert"
-          className="mt-4 rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-4 py-3 text-[13px] text-[var(--status-danger)]"
-        >
-          {askError}
-        </div>
-      ) : null}
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative flex-1">
+              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <input
+                ref={inputRef}
+                id="help-question"
+                type="text"
+                value={question}
+                onChange={(e) => {
+                  setQuestion(e.target.value);
+                  if (askError) setAskError(null);
+                }}
+                placeholder={
+                  isDemo
+                    ? "e.g. Does Fieldnote work offline in basements?"
+                    : `e.g. How do I get started with ${productName}?`
+                }
+                aria-invalid={askError ? true : undefined}
+                aria-describedby={askError ? "help-question-error" : undefined}
+                className="manual-field h-11 w-full bg-[var(--bg-canvas)] pl-10 pr-12 text-[14px]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-tint)] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[var(--ink-secondary)] sm:inline-block"
+              >
+                /
+              </span>
+            </div>
+            <ProgressButton
+              type="submit"
+              busy={asking}
+              idleLabel="Ask docs"
+              busyLabel="Checking docs..."
+              className="manual-btn-primary h-11 min-w-[9.5rem] px-5 text-[13px]"
+            />
+          </div>
+
+          {askError ? (
+            <p
+              id="help-question-error"
+              role="alert"
+              className="mt-3 rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3.5 py-2.5 text-[13px] text-[var(--status-danger)]"
+            >
+              {askError}
+            </p>
+          ) : null}
+        </form>
+
+        {isDemo ? (
+          <div className="mt-5 border-t border-[var(--border-hairline)] pt-3.5">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
+              Sample index queries
+            </p>
+            <ul className="mt-2 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+              {DEMO_SAMPLE_QUESTIONS.map((sample, idx) => (
+                <li key={sample}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuestion(sample);
+                      void runQuestion(sample);
+                    }}
+                    className="group flex w-full items-center justify-between gap-3 px-2 py-2 text-left text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)] cursor-pointer"
+                  >
+                    <span className="flex items-baseline gap-3">
+                      <span className="font-mono-tabular text-[11px] font-semibold text-[var(--accent-primary)]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="group-hover:underline">{sample}</span>
+                    </span>
+                    <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent-primary)]" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
 
       {result && result.answered ? (
-        <div className="mt-6 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+        <div className="mt-6 manual-sheet border-[var(--border-strong)] overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent-cobalt)]">
+            <div className="flex items-center gap-2 manual-eyebrow text-[11px] font-semibold text-[var(--accent-primary)]">
               <CheckCircleIcon className="h-4 w-4" />
-              <span>Answered from {productName} docs</span>
+              <span>Answered from {productName} manual</span>
             </div>
-            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-center gap-3 font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
               {topScore !== null ? (
-                <span>CONFIDENCE SCORE {topScore.toFixed(2)}</span>
+                <span>CONFIDENCE {topScore.toFixed(2)}</span>
               ) : null}
               <span>
                 {result.mode === "llm" ? "MODE: LLM" : "MODE: PASSAGES"}
@@ -270,166 +336,193 @@ export function HelpCentreAsk({
             </div>
           </div>
 
-          <div className="px-5 py-5">
-            <p className="max-w-[65ch] text-[14px] leading-[1.7] text-[var(--ink-primary)] whitespace-pre-line">
-              {result.answer}
-            </p>
-          </div>
-
-          <div className="border-t border-[var(--border-hairline)]">
-            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-2.5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                Sources cited
+          <div className="grid lg:grid-cols-12">
+            <div className="p-5 sm:p-6 lg:col-span-8">
+              <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
+                Cited answer
               </p>
-              <span className="font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
-                {result.citations.length}
-              </span>
+              <div className="font-editorial mt-3 max-w-[65ch] text-[17px] leading-[1.7] text-[var(--ink-primary)] sm:text-[18px]">
+                {renderFormattedAnswer(result.answer, result.mode)}
+              </div>
             </div>
-            <ol className="divide-y divide-[var(--border-hairline)]">
-              {result.citations.map((citation) => (
-                <li key={citation.articleId} className="px-5 py-3.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <Link
-                      href={`/h/${workspaceSlug}/articles/${citation.slug}`}
-                      className="group inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent-cobalt)]"
-                    >
-                      <span className="font-mono text-[12px] font-semibold text-[var(--accent-cobalt)]">
+
+            <aside className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] p-5 lg:col-span-4 lg:border-t-0 lg:border-l">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-2.5">
+                <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+                  Margin sources
+                </p>
+                <span className="font-mono-tabular text-[11px] font-semibold text-[var(--ink-primary)]">
+                  {result.citations.length}
+                </span>
+              </div>
+              <ol className="divide-y divide-[var(--border-hairline)]">
+                {result.citations.map((citation) => (
+                  <li key={citation.articleId} className="py-3.5 first:pt-3 last:pb-0">
+                    <div className="flex items-start gap-2">
+                      <span className="manual-citation-marker mt-0.5 shrink-0">
                         [{citation.number}]
                       </span>
-                      <span className="group-hover:underline">
-                        {citation.title}
-                      </span>
-                      <ArrowRightIcon className="h-3.5 w-3.5 text-[var(--ink-muted)] group-hover:text-[var(--accent-cobalt)]" />
-                    </Link>
-                    <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
-                      <span>{citation.category}</span>
-                      <span>SCORE {citation.score.toFixed(2)}</span>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/h/${workspaceSlug}/articles/${citation.slug}`}
+                          className="group inline-flex items-baseline gap-1.5 text-[13px] font-semibold text-[var(--ink-primary)] hover:text-[var(--accent-primary)]"
+                        >
+                          <span className="group-hover:underline">
+                            {citation.title}
+                          </span>
+                          <ArrowRightIcon className="h-3 w-3 shrink-0 translate-y-[1px] text-[var(--ink-muted)] group-hover:text-[var(--accent-primary)]" />
+                        </Link>
+                        <div className="mt-1 flex flex-wrap items-center gap-2 font-mono-tabular text-[10px] uppercase text-[var(--ink-muted)]">
+                          <span>{citation.category}</span>
+                          <span>Score {citation.score.toFixed(2)}</span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <p className="mt-1.5 max-w-[65ch] text-xs leading-relaxed text-[var(--ink-secondary)]">
-                    &ldquo;{citation.excerpt}&rdquo;
-                  </p>
-                </li>
-              ))}
-            </ol>
+                    <p className="mt-2 bg-[var(--bg-canvas)] px-2.5 py-2 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                      &ldquo;{citation.excerpt}&rdquo;
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </aside>
           </div>
         </div>
       ) : null}
 
       {result && !result.answered ? (
-        <div className="mt-6 rounded-[6px] border border-[var(--border-hairline)] border-l-2 border-l-[var(--status-open)] bg-[var(--bg-surface)]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--status-open)]">
-              <AlertCircleIcon className="h-4 w-4" />
-              <span>Not covered in the docs</span>
+        <div className="mt-6 space-y-4">
+          <div className="manual-sheet overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
+              <div className="flex items-center gap-2 manual-eyebrow text-[11px] font-semibold text-[var(--status-open)]">
+                <AlertCircleIcon className="h-4 w-4" />
+                <span>Not covered in the manual</span>
+              </div>
+              <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
+                CONFIDENCE 0.00
+              </span>
             </div>
-            <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
-              CONFIDENCE SCORE 0.00
-            </span>
-          </div>
 
-          <div className="px-5 py-4">
-            <p className="max-w-[65ch] text-[14px] leading-relaxed text-[var(--ink-primary)]">
-              {result.answer}
-            </p>
+            <div className="px-5 py-4">
+              <p className="font-editorial max-w-[65ch] text-[17px] leading-[1.65] text-[var(--ink-primary)]">
+                {result.answer}
+              </p>
+            </div>
           </div>
 
           {handoffTicketId ? (
-            <div className="border-t border-[var(--border-hairline)] bg-[var(--status-answered-tint)] px-5 py-4">
-              <p className="text-[13px] font-medium text-[var(--status-answered)]">
+            <div className="rounded-[3px] border border-[var(--status-answered-border)] bg-[var(--status-answered-tint)] px-5 py-4">
+              <p className="manual-eyebrow text-[10px] font-semibold text-[var(--status-answered)]">
+                Handoff recorded
+              </p>
+              <p className="mt-1 text-[14px] font-semibold text-[var(--ink-primary)]">
                 Sent to the {productName} support team.
               </p>
-              <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+              <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
                 Your question is in the team inbox (reference{" "}
-                <span className="font-mono text-[var(--ink-primary)]">
+                <span className="font-mono-tabular font-semibold text-[var(--ink-primary)]">
                   {handoffTicketId.slice(0, 8)}
                 </span>
                 ).
                 {handoffEmail.trim()
-                  ? ` They'll reply to ${handoffEmail.trim()}.`
-                  : " You didn't leave an email, so they'll review it to improve the docs."}
+                  ? ` They will reply to ${handoffEmail.trim()}.`
+                  : " You did not leave an email, so they will review it to improve the docs."}
               </p>
             </div>
           ) : (
             <form
               onSubmit={handleHandoffSubmit}
-              className="space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-5"
+              className="rounded-[3px] border border-[var(--border-strong)] bg-[var(--bg-tint)] overflow-hidden"
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-[13px] font-semibold text-[var(--ink-primary)]">
-                  Ask a human on the {productName} team
-                </p>
-                <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                  Handoff form
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-3">
+                <div>
+                  <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
+                    Human handoff desk
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-semibold text-[var(--ink-primary)]">
+                    Send this question to the {productName} team
+                  </p>
+                </div>
+                <span className="rounded-full border border-[var(--status-open-border)] bg-[var(--status-open-tint)] px-2 py-0.5 font-mono-tabular text-[10px] uppercase text-[var(--status-open)]">
+                  Direct to inbox
                 </span>
               </div>
 
-              <div>
-                <label
-                  htmlFor="handoff-question"
-                  className="block text-xs font-medium text-[var(--ink-secondary)]"
-                >
-                  Question
-                </label>
-                <textarea
-                  id="handoff-question"
-                  rows={2}
-                  required
-                  value={handoffQuestion}
-                  onChange={(e) => setHandoffQuestion(e.target.value)}
-                  className="mt-1.5 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
-                />
+              <div className="space-y-4 p-5">
+                <div>
+                  <label
+                    htmlFor="handoff-question"
+                    className="block text-xs font-semibold text-[var(--ink-primary)]"
+                  >
+                    Question for the team
+                  </label>
+                  <textarea
+                    id="handoff-question"
+                    rows={2}
+                    required
+                    value={handoffQuestion}
+                    onChange={(e) => setHandoffQuestion(e.target.value)}
+                    className="manual-field mt-1.5 w-full px-3 py-2 text-[13px]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="handoff-email"
+                    className="block text-xs font-semibold text-[var(--ink-primary)]"
+                  >
+                    Your email (optional, so we can reply)
+                  </label>
+                  <input
+                    id="handoff-email"
+                    type="email"
+                    value={handoffEmail}
+                    onChange={(e) => {
+                      setHandoffEmail(e.target.value);
+                      setHandoffEmailError(null);
+                    }}
+                    onBlur={(e) => {
+                      const value = e.target.value.trim();
+                      setHandoffEmailError(
+                        value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+                          ? "That email looks incomplete. Check it (e.g. name@company.com), or leave it blank and the team will still see your question."
+                          : null
+                      );
+                    }}
+                    aria-invalid={handoffEmailError ? true : undefined}
+                    aria-describedby={handoffEmailError ? "handoff-email-error" : undefined}
+                    placeholder="sam@harbourline.co.uk"
+                    className="manual-field mt-1.5 h-9 w-full px-3 text-[13px]"
+                  />
+                  {handoffEmailError ? (
+                    <p
+                      id="handoff-email-error"
+                      role="alert"
+                      className="mt-1.5 text-xs text-[var(--status-danger)]"
+                    >
+                      {handoffEmailError}
+                    </p>
+                  ) : null}
+                </div>
+
+                {handoffError ? (
+                  <p
+                    role="alert"
+                    className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+                  >
+                    {handoffError}
+                  </p>
+                ) : null}
+
+                <div className="pt-1">
+                  <ProgressButton
+                    type="submit"
+                    busy={submittingHandoff}
+                    idleLabel="Send to support team"
+                    busyLabel="Sending to team..."
+                    className="manual-btn-primary h-9 min-w-[11.5rem] px-4 text-[13px]"
+                  />
+                </div>
               </div>
-
-              <div>
-                <label
-                  htmlFor="handoff-email"
-                  className="block text-xs font-medium text-[var(--ink-secondary)]"
-                >
-                  Your email (optional, so we can reply)
-                </label>
-                <input
-                  id="handoff-email"
-                  type="email"
-                  value={handoffEmail}
-                  onChange={(e) => {
-                    setHandoffEmail(e.target.value);
-                    setHandoffEmailError(null);
-                  }}
-                  onBlur={(e) => {
-                    const value = e.target.value.trim();
-                    setHandoffEmailError(
-                      value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-                        ? "That email looks incomplete. Check it, or leave it blank and the team will still see your question."
-                        : null
-                    );
-                  }}
-                  aria-invalid={handoffEmailError ? true : undefined}
-                  aria-describedby={handoffEmailError ? "handoff-email-error" : undefined}
-                  placeholder="sam@harbourline.co.uk"
-                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
-                />
-              </div>
-
-              {handoffEmailError ? (
-                <p id="handoff-email-error" role="alert" className="text-xs text-[var(--status-danger)]">
-                  {handoffEmailError}
-                </p>
-              ) : null}
-
-              {handoffError ? (
-                <p role="alert" className="text-xs text-[var(--status-danger)]">
-                  {handoffError}
-                </p>
-              ) : null}
-
-              <ProgressButton
-                type="submit"
-                busy={submittingHandoff}
-                idleLabel="Send to support team"
-                busyLabel="Sending to team..."
-                className="inline-flex h-9 min-w-[11rem] items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
-              />
             </form>
           )}
         </div>

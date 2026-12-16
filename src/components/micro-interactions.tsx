@@ -56,15 +56,15 @@ export function ToggleSwitch({
       />
       <span
         aria-hidden="true"
-        className="mi-toggle-track relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-[var(--border-strong)] p-0.5 peer-checked:bg-[var(--accent-cobalt)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-cobalt)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-tint)] peer-disabled:opacity-50"
+        className="mi-toggle-track relative inline-flex h-5 w-9 shrink-0 items-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 peer-checked:border-[var(--accent-primary)] peer-checked:bg-[var(--accent-primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-primary)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-tint)] peer-disabled:opacity-50"
       >
         <span
-          className={`mi-toggle-knob-pos block h-4 w-4 ${
+          className={`mi-toggle-knob-pos block h-3.5 w-3.5 ${
             checked ? "translate-x-4" : "translate-x-0"
           }`}
         >
           <span
-            className={`block h-full w-full rounded-full bg-white shadow-xs ${
+            className={`block h-full w-full rounded-[1px] bg-[var(--ink-inverse)] border border-[var(--ink-primary)]/25 ${
               squashDir === "on"
                 ? "mi-toggle-squash-on"
                 : squashDir === "off"
@@ -192,9 +192,9 @@ export function HoldToConfirmButton({
         // Pointer clicks without a completed hold must never trigger delete.
         e.preventDefault();
       }}
-      className={`relative inline-flex h-6 items-center justify-center overflow-hidden rounded-[5px] border px-2 text-xs font-medium whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-danger)] focus-visible:ring-offset-1 ${
+      className={`relative inline-flex h-6 items-center justify-center overflow-hidden rounded-[2px] border px-2 text-xs font-medium whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-danger)] focus-visible:ring-offset-1 ${
         loading
-          ? "border-[var(--status-danger)] bg-[var(--status-danger)] text-white opacity-75 cursor-wait"
+          ? "border-[var(--status-danger)] bg-[var(--status-danger)] text-[var(--ink-inverse)] opacity-75 cursor-wait"
           : keyboardArmed
             ? "border-[var(--status-danger)] bg-[var(--status-danger-tint)] text-[var(--status-danger)] font-semibold cursor-pointer"
             : "border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] text-[var(--status-danger)] cursor-pointer"
@@ -209,7 +209,7 @@ export function HoldToConfirmButton({
             ? { transitionDuration: `${holdDurationMs}ms` }
             : undefined
         }
-        className="mi-hold-fill pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[var(--status-danger)] text-white"
+        className="mi-hold-fill pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[var(--status-danger)] text-[var(--ink-inverse)]"
       >
         {displayLabel}
       </span>
@@ -251,7 +251,7 @@ export function ExpandableSearch({
         className={`mi-search-icon pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 transition-transform ${
           hasValue
             ? "-translate-x-[3px] text-[var(--ink-secondary)]"
-            : "text-[var(--ink-muted)] group-focus-within:-translate-x-[3px] group-focus-within:text-[var(--accent-cobalt)]"
+            : "text-[var(--ink-muted)] group-focus-within:-translate-x-[3px] group-focus-within:text-[var(--accent-primary)]"
         }`}
       />
       <input
@@ -261,7 +261,7 @@ export function ExpandableSearch({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-8 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-8 pr-3 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-cobalt)]/20"
+        className="manual-field h-8 w-full pl-8 pr-3 text-xs"
       />
     </div>
   );
@@ -401,16 +401,16 @@ export function FilterTabs<T extends string = string>({
     ...(pill.animate
       ? pill.direction === "right"
         ? {
-            transitionDuration: "280ms, 200ms, 220ms, 220ms",
-            transitionDelay: "50ms, 0ms, 0ms, 0ms",
+            transitionDuration: "240ms, 180ms, 200ms, 200ms",
+            transitionDelay: "40ms, 0ms, 0ms, 0ms",
           }
         : pill.direction === "left"
           ? {
-              transitionDuration: "200ms, 280ms, 220ms, 220ms",
-              transitionDelay: "0ms, 50ms, 0ms, 0ms",
+              transitionDuration: "180ms, 240ms, 200ms, 200ms",
+              transitionDelay: "0ms, 40ms, 0ms, 0ms",
             }
           : {
-              transitionDuration: "200ms",
+              transitionDuration: "180ms",
               transitionDelay: "0ms",
             }
       : { transition: "none" }),
@@ -421,7 +421,7 @@ export function FilterTabs<T extends string = string>({
       ref={containerRef}
       role="group"
       aria-label={ariaLabel}
-      className={`relative inline-flex flex-wrap items-center overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] [&>button+button]:border-l [&>button+button]:border-[var(--border-hairline)] ${className}`}
+      className={`relative inline-flex flex-wrap items-center overflow-hidden rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] [&>button+button]:border-l [&>button+button]:border-[var(--border-hairline)] ${className}`}
     >
       {pill.ready ? (
         <span
@@ -446,14 +446,14 @@ export function FilterTabs<T extends string = string>({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(item.value)}
-            className={`mi-tab-button relative z-10 h-8 px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:ring-inset ${
+            className={`mi-tab-button relative z-10 h-8 px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-inset ${
               isActive
-                ? `${pill.ready ? "" : "bg-[var(--ink-primary)] "}font-semibold text-white`
+                ? `${pill.ready ? "" : "bg-[var(--ink-primary)] "}font-semibold text-[var(--ink-inverse)]`
                 : "font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
             }`}
           >
             {item.label}{" "}
-            <span className="ml-1 font-mono text-[11px] tabular-nums opacity-75">
+            <span className="ml-1 font-mono-tabular text-[11px] opacity-80">
               {item.count}
             </span>
           </button>
@@ -511,7 +511,7 @@ export function ProgressButton({
       disabled={busy || disabled}
       aria-busy={busy}
       onClick={onClick}
-      className={`relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-cobalt)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
+      className={`relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
         busy ? "cursor-wait" : "disabled:opacity-60 cursor-pointer"
       } ${className}`}
     >

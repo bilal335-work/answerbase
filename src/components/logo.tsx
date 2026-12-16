@@ -7,12 +7,13 @@ interface LogoMarkProps {
 }
 
 /**
- * Geometric open book whose two angled pages form the letter A,
- * bisected by a spine rule and bridged by a cobalt citation bar.
+ * Geometric open reference book whose angled pages form the letter A,
+ * bisected by a green spine rule and bridged by a highlighter citation bar.
  */
 export function LogoMark({ className = "h-5 w-5", inverted = false }: LogoMarkProps) {
-  const strokeInk = inverted ? "#FFFFFF" : "#101418";
-  const strokeCobalt = inverted ? "#60A5FA" : "#1D4ED8";
+  const strokeInk = inverted ? "#FCFDF9" : "#161B17";
+  const strokeSpine = inverted ? "#8CC7AE" : "#164B38";
+  const strokeHighlight = "#F2D34F";
 
   return (
     <svg
@@ -29,14 +30,20 @@ export function LogoMark({ className = "h-5 w-5", inverted = false }: LogoMarkPr
       />
       <path
         d="M12 3.5V13.5"
-        stroke={strokeInk}
-        strokeWidth={1.4}
+        stroke={strokeSpine}
+        strokeWidth={1.6}
         strokeLinecap="round"
       />
       <path
         d="M7.5 15.25H16.5"
-        stroke={strokeCobalt}
-        strokeWidth={2}
+        stroke={strokeHighlight}
+        strokeWidth={2.5}
+        strokeLinecap="square"
+      />
+      <path
+        d="M7.5 15.25H16.5"
+        stroke={strokeSpine}
+        strokeWidth={0.75}
         strokeLinecap="square"
       />
     </svg>
@@ -69,15 +76,17 @@ export function Logo({
       <LogoMark className={markSize} inverted={inverted} />
       <span
         className={`${textClass} ${
-          inverted ? "text-white" : "text-[var(--ink-primary)]"
+          inverted ? "text-[var(--ink-inverse)]" : "text-[var(--ink-primary)]"
         }`}
       >
         {label}
       </span>
       {sublabel ? (
         <span
-          className={`font-mono text-[10px] uppercase tracking-[0.06em] ${
-            inverted ? "text-white/60" : "text-[var(--ink-muted)]"
+          className={`manual-eyebrow hidden border-l pl-2 whitespace-nowrap sm:inline-block text-[10px] uppercase tracking-[0.08em] ${
+            inverted
+              ? "border-white/25 text-white/75"
+              : "border-[var(--border-strong)] text-[var(--ink-secondary)]"
           }`}
         >
           {sublabel}
@@ -89,7 +98,10 @@ export function Logo({
   if (!href) return content;
 
   return (
-    <Link href={href} className="inline-flex items-center focus:outline-none">
+    <Link
+      href={href}
+      className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-[2px]"
+    >
       {content}
     </Link>
   );

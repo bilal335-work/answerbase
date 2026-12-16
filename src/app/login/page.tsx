@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DemoLoginButton } from "@/components/demo-login-button";
@@ -12,6 +12,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +49,7 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
       <header className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Logo href="/" />
+          <Logo href="/" sublabel="Reference Desk" />
           <Link
             href="/signup"
             className="text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -57,13 +59,25 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[420px] rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_440px]">
+        <section aria-label="About Answerbase" className="hidden border-x border-[var(--border-hairline)] bg-[var(--bg-tint)] p-8 lg:flex lg:flex-col lg:justify-between">
+          <div>
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">Reference manual</p>
+            <h2 className="font-editorial mt-4 max-w-[12ch] text-[40px] leading-[1.08] font-semibold">Answers with the source showing.</h2>
+            <p className="mt-4 max-w-[48ch] text-[14px] leading-relaxed text-[var(--ink-secondary)]">Your public manual quotes published entries, marks each citation, and sends uncovered questions to the team desk.</p>
+          </div>
+          <div className="border-y border-[var(--border-hairline)] py-5">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">Fieldnote demo entry</p>
+            <p className="font-editorial mt-3 max-w-[52ch] text-[17px] leading-relaxed">From &ldquo;Working offline in basements and rural areas&rdquo; <span className="manual-citation-marker">[1]</span>: <mark className="manual-citation-highlight">Fieldnote is built offline-first so inspections can continue without cell service or Wi-Fi.</mark></p>
+            <p className="mt-3 text-[12px] text-[var(--ink-secondary)]">Fictional demo passage. Cited text is highlighted, uncovered questions abstain.</p>
+          </div>
+        </section>
+        <div className="my-8 w-full self-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] lg:my-0 lg:self-stretch lg:border-y-0">
           <div className="border-b border-[var(--border-hairline)] px-6 py-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
               Workspace access
             </p>
-            <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
+            <h1 className="font-editorial mt-2 text-[26px] font-semibold tracking-tight text-[var(--ink-primary)]">
               Sign in to Answerbase
             </h1>
             <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
@@ -82,12 +96,12 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
-                autoComplete="email"
+                autoComplete="email" inputMode="email" spellCheck={false}
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="claire@harborwell.co"
-                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
               />
             </div>
 
@@ -105,14 +119,16 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px]"
               />
             </div>
 
             {error ? (
               <p
+                ref={errorRef}
+                tabIndex={-1}
                 role="alert"
-                className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+                className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
               >
                 {error}
               </p>
@@ -121,7 +137,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="h-9 w-full rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
+              className="manual-btn-primary h-10 w-full px-4 text-[13px] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
@@ -153,7 +169,7 @@ export default function LoginPage() {
             Need a fresh workspace?{" "}
             <Link
               href="/signup"
-              className="font-medium text-[var(--accent-cobalt)] hover:underline"
+              className="font-medium text-[var(--accent-primary)] hover:underline"
             >
               Create one
             </Link>

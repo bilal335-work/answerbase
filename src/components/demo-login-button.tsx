@@ -25,7 +25,7 @@ export function DemoLoginButton({
       const res = await fetch("/api/auth/demo", { method: "POST" });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setError(data.error ?? "Couldn't start the demo session.");
+        setError(data.error ?? "Could not start the demo session.");
         setLoading(false);
         return;
       }
@@ -39,9 +39,9 @@ export function DemoLoginButton({
 
   const variantClasses =
     variant === "cobalt"
-      ? "bg-[var(--accent-cobalt)] text-white hover:bg-[var(--accent-cobalt-hover)] border border-transparent"
+      ? "bg-[var(--accent-primary)] text-[var(--ink-inverse)] border border-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] hover:border-[var(--accent-primary-hover)]"
       : variant === "ink"
-        ? "bg-[var(--ink-primary)] text-white hover:opacity-90 border border-transparent"
+        ? "bg-[var(--ink-primary)] text-[var(--ink-inverse)] border border-[var(--ink-primary)] hover:opacity-90"
         : "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-tint)]";
 
   return (
@@ -50,12 +50,14 @@ export function DemoLoginButton({
         type="button"
         onClick={handleDemoLogin}
         disabled={loading}
-        className={`inline-flex min-w-[13.5rem] items-center justify-center rounded-[6px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 cursor-pointer ${variantClasses} ${className}`}
+        className={`inline-flex min-h-[38px] min-w-[13.5rem] items-center justify-center rounded-[2px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${variantClasses} ${className}`}
       >
         {loading ? "Signing into Fieldnote demo..." : label}
       </button>
       {error ? (
-        <p className="mt-2 text-xs text-[var(--status-danger)]">{error}</p>
+        <p role="alert" className="mt-2 text-xs text-[var(--status-danger)]">
+          {error}
+        </p>
       ) : null}
     </div>
   );

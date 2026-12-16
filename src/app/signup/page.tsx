@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/logo";
@@ -14,6 +14,8 @@ export default function SignupPage() {
   const [productName, setProductName] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
   const [emailError, setEmailError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -56,7 +58,7 @@ export default function SignupPage() {
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
       <header className="border-b border-[var(--border-hairline)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Logo href="/" />
+          <Logo href="/" sublabel="Reference Desk" />
           <Link
             href="/login"
             className="text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -66,13 +68,25 @@ export default function SignupPage() {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
-        <div className="w-full max-w-[440px] rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_460px]">
+        <section aria-label="About Answerbase" className="hidden border-x border-[var(--border-hairline)] bg-[var(--bg-tint)] p-8 lg:flex lg:flex-col lg:justify-between">
+          <div>
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">New manual</p>
+            <h2 className="font-editorial mt-4 max-w-[13ch] text-[40px] leading-[1.08] font-semibold">Start with the docs you already trust.</h2>
+            <p className="mt-4 max-w-[48ch] text-[14px] leading-relaxed text-[var(--ink-secondary)]">Create the workspace, publish help entries, and let visitors read answers quoted from those entries with citations.</p>
+          </div>
+          <ol className="divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] text-[13px] text-[var(--ink-secondary)]">
+            <li className="py-3">Write articles and FAQs by category.</li>
+            <li className="py-3">Publish only the entries visitors may read.</li>
+            <li className="py-3">Reply to uncovered questions in the inbox.</li>
+          </ol>
+        </section>
+        <div className="my-8 w-full self-center rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-surface)] lg:my-0 lg:self-stretch lg:border-y-0">
           <div className="border-b border-[var(--border-hairline)] px-6 py-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
               New workspace
             </p>
-            <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
+            <h1 className="font-editorial mt-2 text-[26px] font-semibold tracking-tight text-[var(--ink-primary)]">
               Create your workspace
             </h1>
             <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
@@ -96,7 +110,7 @@ export default function SignupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Claire Bennett"
-                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
               />
             </div>
 
@@ -110,7 +124,7 @@ export default function SignupPage() {
               <input
                 id="email"
                 type="email"
-                autoComplete="email"
+                autoComplete="email" inputMode="email" spellCheck={false}
                 required
                 value={email}
                 onChange={(e) => {
@@ -128,7 +142,7 @@ export default function SignupPage() {
                 aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? "email-error" : undefined}
                 placeholder="claire@yourapp.com"
-                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
               />
               {emailError ? (
                 <p id="email-error" role="alert" className="mt-1.5 text-xs text-[var(--status-danger)]">
@@ -152,7 +166,7 @@ export default function SignupPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                className="manual-field mt-1.5 h-10 w-full px-3 text-[14px]"
               />
               <p className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]" aria-live="polite">
                 {password.length >= 8
@@ -177,7 +191,7 @@ export default function SignupPage() {
                   value={workspaceName}
                   onChange={(e) => setWorkspaceName(e.target.value)}
                   placeholder="Harborwell"
-                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                  className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
                 />
               </div>
 
@@ -194,15 +208,17 @@ export default function SignupPage() {
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   placeholder="Optional"
-                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                  className="manual-field mt-1.5 h-10 w-full px-3 text-[14px] placeholder:text-[var(--ink-muted)]"
                 />
               </div>
             </div>
 
             {error ? (
               <p
+                ref={errorRef}
+                tabIndex={-1}
                 role="alert"
-                className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
+                className="rounded-[2px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]"
               >
                 {error}
               </p>
@@ -211,7 +227,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="h-9 w-full rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
+              className="manual-btn-primary h-10 w-full px-4 text-[13px] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "Creating workspace..." : "Create workspace"}
             </button>
@@ -221,7 +237,7 @@ export default function SignupPage() {
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-medium text-[var(--accent-cobalt)] hover:underline"
+              className="font-medium text-[var(--accent-primary)] hover:underline"
             >
               Sign in
             </Link>

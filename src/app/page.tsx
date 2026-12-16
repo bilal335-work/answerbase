@@ -4,34 +4,73 @@ import { prisma } from "@/lib/prisma";
 import { BeforeAfter } from "@/components/before-after";
 import { DemoLoginButton } from "@/components/demo-login-button";
 import { ArrowRightIcon, ArrowUpRightIcon } from "@/components/icons";
-import { Logo, LogoMark } from "@/components/logo";
+import { Logo } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
+
+const CONTENTS_INDEX = [
+  { number: "01", href: "#specimen", label: "Cited specimen" },
+  { number: "02", href: "#workflow", label: "Workflow ledger" },
+  { number: "03", href: "#eval-ledger", label: "Retrieval eval" },
+  { number: "04", href: "#demo-edition", label: "Demo workspace" },
+];
 
 const WORKFLOW_INDEX = [
   {
     number: "01",
     title: "Write plain help articles and FAQs",
     detail:
-      "Organize guides by category in your workspace. Drafts stay private until you publish them to your public help centre.",
+      "Organize guides by category in your workspace. Drafts stay private until you toggle them published on your public manual.",
+    tag: "DRAFTS PRIVATE",
   },
   {
     number: "02",
     title: "Answer strictly from retrieved passages",
     detail:
       "Local BM25 retrieval indexes titles, categories, and body text. Every answer quotes matching excerpts with numbered [1] [2] citations.",
+    tag: "BM25 + STEMMING",
   },
   {
     number: "03",
     title: "Abstain instead of guessing",
     detail:
-      "When a visitor asks something your docs do not cover, Answerbase says so plainly and presents a handoff form right inline.",
+      "When a visitor asks something your docs do not cover, Answerbase says so plainly and opens an inline human handoff form.",
+    tag: "ABSTENTION GATE",
   },
   {
     number: "04",
     title: "Reply in a shared support inbox",
     detail:
-      "Uncovered questions arrive in your team inbox with retrieval context and visitor email, and every query updates workspace analytics.",
+      "Uncovered questions arrive in your team inbox with retrieval confidence and matched articles, and every query updates workspace analytics.",
+    tag: "SHARED INBOX",
+  },
+];
+
+const EVAL_ROWS = [
+  {
+    metric: "Answerable Top-1 accuracy",
+    result: "14/15 (93.3%)",
+    notes: "Expected article ranked first across 15 answerable demo queries",
+  },
+  {
+    metric: "Answerable Recall@3",
+    result: "15/15 (100.0%)",
+    notes: "Expected article included in the top 3 retrieved passages",
+  },
+  {
+    metric: "Answerable MRR",
+    result: "0.967",
+    notes: "Mean reciprocal rank across the 15 answerable test questions",
+  },
+  {
+    metric: "Unanswerable abstention",
+    result: "5/5 (100.0%)",
+    notes: "Out-of-scope questions abstained cleanly for human handoff",
+  },
+  {
+    metric: "Overall exact accuracy",
+    result: "19/20 (95.0%)",
+    notes: "Combined top-1 accuracy and abstention on src/eval/dataset.ts",
   },
 ];
 
@@ -115,11 +154,25 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      <header className="border-b border-[var(--border-hairline)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <Logo href="/" />
+      <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-tint)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
+          <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+            Reference manual / Edition 01
+          </span>
+          <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+            Local SQLite + BM25 retrieval / Fictional demo: Fieldnote
+          </span>
+        </div>
+      </div>
 
-          <nav className="flex items-center gap-4 text-[13px] sm:gap-6">
+      <header className="border-b border-[var(--border-strong)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Logo href="/" sublabel="Reference Desk" />
+
+          <nav
+            aria-label="Primary"
+            className="flex shrink-0 items-center gap-3 text-[13px] sm:gap-6"
+          >
             <Link
               href={`/h/${demoSlug}`}
               className="hidden text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:inline"
@@ -129,7 +182,7 @@ export default async function HomePage() {
             {session ? (
               <Link
                 href="/dashboard"
-                className="inline-flex h-8 items-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-tint)]"
+                className="manual-btn-secondary h-8 px-3 text-[13px]"
               >
                 Open dashboard
               </Link>
@@ -143,7 +196,7 @@ export default async function HomePage() {
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex h-8 items-center rounded-[6px] bg-[var(--accent-cobalt)] px-3 font-medium text-white hover:bg-[var(--accent-cobalt-hover)]"
+                  className="manual-btn-secondary h-8 px-3 text-[13px]"
                 >
                   Create workspace
                 </Link>
@@ -154,24 +207,57 @@ export default async function HomePage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
-        <section className="grid border-x border-b border-[var(--border-hairline)] lg:grid-cols-12">
-          <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6 lg:border-r lg:border-[var(--border-hairline)]">
+        {/* Asymmetric cover spread with narrow numbered contents rail */}
+        <section className="grid border-x border-b border-[var(--border-hairline)] lg:grid-cols-[200px_minmax(0,1fr)_minmax(0,1.08fr)]">
+          <aside
+            aria-label="Manual contents"
+            className="flex flex-col justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] p-4 sm:p-6 lg:border-b-0 lg:border-r"
+          >
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                Editorial help centre &amp; support workbench
+              <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+                Contents
               </p>
-              <h1 className="mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl">
-                Help answers written{" "}
-                <em className="font-editorial italic font-normal text-[var(--accent-cobalt)]">
-                  straight
-                </em>{" "}
-                from your docs.
+              <ol className="mt-3 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                {CONTENTS_INDEX.map((item) => (
+                  <li key={item.number}>
+                    <a
+                      href={item.href}
+                      className="group flex items-baseline gap-2.5 py-2 text-[13px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    >
+                      <span className="font-mono-tabular text-[11px] text-[var(--accent-primary)]">
+                        {item.number}
+                      </span>
+                      <span className="group-hover:underline">{item.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
+              <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+                Abstention policy
+              </p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
+                Passages must clear term coverage and BM25 thresholds. Off-topic
+                questions abstain instead of guessing.
+              </p>
+            </div>
+          </aside>
+
+          <div className="flex flex-col justify-between bg-[var(--bg-surface)] p-6 sm:p-8 lg:border-r lg:border-[var(--border-hairline)]">
+            <div>
+              <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
+                Help centre &amp; support inbox
+              </p>
+              <h1 className="font-editorial mt-4 text-[34px] leading-[1.08] font-semibold tracking-[-0.02em] text-[var(--ink-primary)] sm:text-[42px]">
+                Help answers quoted straight from your docs.
               </h1>
-              <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-[var(--ink-secondary)]">
-                Answerbase gives small SaaS teams a quiet public help centre and
-                support inbox. Visitors ask questions in plain English, receive
-                answers grounded in published articles with numbered citations,
-                and hand off uncovered questions to a person.
+              <p className="mt-4 max-w-[54ch] text-[15px] leading-[1.65] text-[var(--ink-secondary)]">
+                Answerbase gives small SaaS teams a quiet public manual and a
+                human handoff desk. Visitors ask questions, read answers
+                composed from matching articles with numbered citations, and
+                send uncovered questions to your team.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -181,7 +267,7 @@ export default async function HomePage() {
                 />
                 <Link
                   href={`/h/${demoSlug}`}
-                  className="inline-flex h-[38px] items-center gap-2 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-[13px] font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-tint)]"
+                  className="manual-btn-secondary h-[38px] gap-2 px-4 text-[13px]"
                 >
                   <span>Browse demo help centre</span>
                   <ArrowRightIcon className="h-3.5 w-3.5" />
@@ -190,21 +276,25 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-8 border-t border-[var(--border-hairline)] pt-4">
-              <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-                FICTIONAL DEMO: REDBUD SOFTWARE / FIELDNOTE. NO API KEY REQUIRED.
+              <p className="font-mono-tabular text-[11px] text-[var(--ink-muted)]">
+                NO EXTERNAL API KEY REQUIRED. FICTIONAL DEMO: REDBUD SOFTWARE /
+                FIELDNOTE.
               </p>
             </div>
           </div>
 
-          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] p-5 sm:p-8 lg:col-span-6 lg:border-t-0">
-            <div className="rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <div
+            id="specimen"
+            className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] p-4 sm:p-6 lg:border-t-0"
+          >
+            <div className="manual-sheet border-[var(--border-strong)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-2.5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-                  Answer preview / Fieldnote docs
+                <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+                  01 / Annotated specimen
                 </span>
-                <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
+                <div className="flex items-center gap-3 font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
                   {artefactScore ? <span>SCORE {artefactScore}</span> : null}
-                  <span className="text-[var(--accent-cobalt)]">
+                  <span className="font-semibold text-[var(--accent-primary)]">
                     {artefactCitations.length}{" "}
                     {artefactCitations.length === 1 ? "SOURCE" : "SOURCES"}
                   </span>
@@ -219,22 +309,25 @@ export default async function HomePage() {
                 demoSlug={demoSlug}
               />
             </div>
-            <p className="mt-2.5 font-mono text-[11px] text-[var(--ink-muted)]">
-              Drag to compare. Fictional Fieldnote demo content.
+            <p className="mt-2.5 font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
+              Drag divider or use arrow keys. Highlighter marks cited Fieldnote
+              demo passages.
             </p>
           </div>
         </section>
 
+        {/* Workflow as numbered ledger rows */}
         <section
+          id="workflow"
           aria-label="How Answerbase works"
-          className="border-x border-b border-[var(--border-hairline)]"
+          className="border-x border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-6 py-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              System overview
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] bg-[var(--bg-tint)] px-6 py-3">
+            <span className="manual-eyebrow text-[11px] text-[var(--ink-primary)]">
+              02 / Workflow ledger
             </span>
-            <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-              LOCAL SQLITE + BM25 RETRIEVAL
+            <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+              Extractive by default, optional LLM phrasing
             </span>
           </div>
 
@@ -245,83 +338,166 @@ export default async function HomePage() {
                 className="grid gap-3 px-6 py-5 sm:grid-cols-12 sm:items-baseline"
               >
                 <div className="flex items-baseline gap-4 sm:col-span-5">
-                  <span className="font-mono text-xs tabular-nums text-[var(--accent-cobalt)]">
+                  <span className="font-mono-tabular text-xs font-semibold text-[var(--accent-primary)]">
                     {item.number}
                   </span>
                   <h2 className="text-[15px] font-semibold tracking-tight text-[var(--ink-primary)]">
                     {item.title}
                   </h2>
                 </div>
-                <p className="max-w-[68ch] text-[13px] leading-relaxed text-[var(--ink-secondary)] sm:col-span-7">
+                <p className="max-w-[64ch] text-[13px] leading-relaxed text-[var(--ink-secondary)] sm:col-span-5">
                   {item.detail}
                 </p>
+                <div className="sm:col-span-2 sm:text-right">
+                  <span className="font-mono-tabular text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                    {item.tag}
+                  </span>
+                </div>
               </li>
             ))}
           </ol>
         </section>
 
+        {/* Eval & proof as a table/ledger with honest demo labels */}
         <section
-          aria-label="Fictional demo workspace"
-          className="my-10 rounded-[6px] bg-[var(--bg-ink)] px-6 py-7 text-white sm:px-8"
+          id="eval-ledger"
+          aria-label="Retrieval evaluation ledger"
+          className="border-x border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]"
         >
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-strong)] bg-[var(--bg-tint)] px-6 py-3">
+            <span className="manual-eyebrow text-[11px] text-[var(--ink-primary)]">
+              03 / Retrieval evaluation ledger
+            </span>
+            <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+              Measured 2026-12-15 on 10 fictional Fieldnote articles
+            </span>
+          </div>
+
+          <div className="grid lg:grid-cols-12">
+            <div className="overflow-x-auto lg:col-span-8">
+              <table className="w-full border-collapse text-left text-[13px]">
+                <thead>
+                  <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)] font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                    <th className="px-6 py-2.5 font-medium">Metric</th>
+                    <th className="px-4 py-2.5 font-medium">Measured result</th>
+                    <th className="hidden px-6 py-2.5 font-medium sm:table-cell">
+                      Scope
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-hairline)]">
+                  {EVAL_ROWS.map((row) => (
+                    <tr key={row.metric} className="hover:bg-[var(--bg-tint)]/60">
+                      <td className="px-6 py-3 font-medium text-[var(--ink-primary)]">
+                        {row.metric}
+                      </td>
+                      <td className="px-4 py-3 font-mono-tabular font-semibold text-[var(--accent-primary)]">
+                        {row.result}
+                      </td>
+                      <td className="hidden px-6 py-3 text-[12px] text-[var(--ink-secondary)] sm:table-cell">
+                        {row.notes}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <aside className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] p-6 lg:col-span-4 lg:border-t-0 lg:border-l">
+              <p className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+                Margin note / Honest limits
+              </p>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                These figures come from running{" "}
+                <code className="font-mono-tabular rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-1 py-0.5 text-[11px] text-[var(--ink-primary)]">
+                  npm run eval
+                </code>{" "}
+                against the 20-question fictional Fieldnote set in{" "}
+                <code className="font-mono-tabular text-[11px] text-[var(--ink-primary)]">
+                  src/eval/dataset.ts
+                </code>
+                .
+              </p>
+              <p className="mt-3 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+                Lexical BM25 matches stemmed terms and abstains when a visitor
+                uses a synonym absent from the text, routing that question to
+                human handoff until embeddings are plugged into the{" "}
+                <code className="font-mono-tabular text-[11px] text-[var(--ink-primary)]">
+                  Retriever
+                </code>{" "}
+                interface.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        {/* Fictional demo workspace colophon ledger */}
+        <section
+          id="demo-edition"
+          aria-label="Fictional demo workspace"
+          className="my-8 manual-sheet border-[var(--border-strong)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-6 py-2.5">
+            <span className="manual-eyebrow text-[10px] text-[var(--ink-secondary)]">
+              04 / Fictional demo workspace
+            </span>
+            <span className="font-mono-tabular text-[11px] text-[var(--ink-secondary)]">
+              Owner login: nora@redbud.example
+            </span>
+          </div>
+
+          <div className="grid gap-6 p-6 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
-              <div className="flex items-center gap-2.5">
-                <LogoMark className="h-4 w-4" inverted />
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-white/60">
-                  Fictional demo workspace
-                </span>
-              </div>
-              <h2 className="mt-2.5 text-xl font-semibold tracking-tight text-white">
+              <h2 className="font-editorial text-2xl font-semibold tracking-tight text-[var(--ink-primary)]">
                 {demoWorkspace?.productName ?? "Fieldnote"} by Redbud Software
               </h2>
-              <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-white/75">
+              <p className="mt-2 max-w-[60ch] text-[13px] leading-relaxed text-[var(--ink-secondary)]">
                 Seeded for a made-up field inspection app. Inspect the public
-                help centre, test grounded citations, or sign in as fictional
-                owner Nora Halvorsen to manage docs, inbox tickets, and
-                analytics.
+                help centre, run test queries with inline citations, or sign in
+                as fictional owner Nora Halvorsen to edit articles, reply to
+                inbox tickets, and read query analytics.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 divide-x divide-white/15 border border-white/15 rounded-[4px] lg:col-span-5">
+            <div className="grid grid-cols-2 divide-x divide-[var(--border-hairline)] rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg-canvas)] lg:col-span-5">
               <div className="p-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/60">
+                <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
                   Published docs
                 </p>
-                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
+                <p className="mt-1 font-mono-tabular text-2xl font-semibold text-[var(--ink-primary)]">
                   {demoArticlesCount}
                 </p>
               </div>
               <div className="p-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/60">
+                <p className="manual-eyebrow text-[10px] text-[var(--ink-muted)]">
                   Open handoffs
                 </p>
-                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
+                <p className="mt-1 font-mono-tabular text-2xl font-semibold text-[var(--status-open)]">
                   {demoOpenTickets}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-[13px]">
-            <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-6 py-3.5 text-[13px]">
+            <div className="flex flex-wrap items-center gap-6">
               <Link
                 href={`/h/${demoSlug}`}
-                className="inline-flex items-center gap-1.5 font-medium text-white hover:text-white/80"
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--accent-primary)] hover:underline"
               >
                 <span>Open /h/{demoSlug}</span>
                 <ArrowUpRightIcon className="h-3.5 w-3.5" />
               </Link>
               <Link
                 href="/login"
-                className="text-white/75 hover:text-white"
+                className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline"
               >
                 Account login
               </Link>
             </div>
             <Link
               href="/signup"
-              className="font-medium text-[#93C5FD] hover:underline"
+              className="font-medium text-[var(--ink-primary)] hover:text-[var(--accent-primary)] hover:underline"
             >
               Create your own workspace
             </Link>
@@ -329,12 +505,53 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[var(--border-hairline)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-[var(--ink-muted)] sm:px-6">
-          <span>Answerbase. Local SQLite and BM25 retrieval.</span>
-          <span className="font-mono text-[11px]">
-            Fictional demo: Redbud Software (Fieldnote)
-          </span>
+      <footer className="border-t border-[var(--border-strong)] bg-[var(--bg-tint)]">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-[12px] text-[var(--ink-secondary)] sm:grid-cols-12 sm:px-6">
+          <div className="sm:col-span-6">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-primary)]">
+              Colophon
+            </p>
+            <p className="mt-2 max-w-[52ch] leading-relaxed">
+              Answerbase. Local SQLite and field-weighted BM25 retrieval. Demo
+              workspace uses fictional Redbud Software / Fieldnote records.
+            </p>
+          </div>
+          <div className="sm:col-span-3">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-primary)]">
+              Manual index
+            </p>
+            <ul className="mt-2 space-y-1">
+              {CONTENTS_INDEX.map((item) => (
+                <li key={item.number}>
+                  <a href={item.href} className="hover:text-[var(--ink-primary)] hover:underline">
+                    {item.number} {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="sm:col-span-3">
+            <p className="manual-eyebrow text-[10px] text-[var(--ink-primary)]">
+              Routes
+            </p>
+            <ul className="mt-2 space-y-1">
+              <li>
+                <Link href={`/h/${demoSlug}`} className="hover:text-[var(--ink-primary)] hover:underline">
+                  Public help centre
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="hover:text-[var(--ink-primary)] hover:underline">
+                  Team sign in
+                </Link>
+              </li>
+              <li>
+                <Link href="/signup" className="hover:text-[var(--ink-primary)] hover:underline">
+                  Create workspace
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
       </footer>
     </div>
