@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { ArrowLeftIcon, BookOpenIcon } from "@/components/icons";
+import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
+import { Logo } from "@/components/logo";
 
 export const dynamic = "force-dynamic";
 
@@ -56,19 +57,19 @@ export default async function PublicArticlePage({
     .filter(Boolean);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {workspace.isDemo ? (
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-inset)]">
-          <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-2 text-xs text-[var(--ink-secondary)]">
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-tint)]">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs text-[var(--ink-secondary)] sm:px-6">
             <span>
-              <strong className="font-semibold text-[var(--ink-primary)]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-primary)]">
                 Fictional demo:
-              </strong>{" "}
+              </span>{" "}
               {workspace.productName} documentation (Redbud Software).
             </span>
             <Link
               href={`/h/${workspace.slug}`}
-              className="font-medium text-[var(--accent-spruce)] hover:underline"
+              className="font-medium text-[var(--accent-cobalt)] hover:underline"
             >
               Ask a question
             </Link>
@@ -77,16 +78,12 @@ export default async function PublicArticlePage({
       ) : null}
 
       <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Logo
             href={`/h/${workspace.slug}`}
-            className="flex items-center gap-2 text-[var(--ink-primary)]"
-          >
-            <BookOpenIcon className="h-5 w-5 text-[var(--accent-spruce)]" />
-            <span className="font-editorial text-lg font-semibold">
-              {workspace.productName} Help Centre
-            </span>
-          </Link>
+            label={workspace.productName}
+            sublabel="Help Centre"
+          />
 
           <Link
             href={`/h/${workspace.slug}`}
@@ -98,14 +95,23 @@ export default async function PublicArticlePage({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
-        <article className="mx-auto max-w-2xl rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-7 py-8 sm:px-10 sm:py-10">
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--ink-muted)]">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6">
+        <article className="mx-auto max-w-2xl">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 border-b border-[var(--border-hairline)] pb-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--ink-muted)]"
+          >
+            <Link
+              href={`/h/${workspace.slug}`}
+              className="hover:text-[var(--ink-primary)]"
+            >
+              Docs
+            </Link>
+            <span>/</span>
             <span>{article.category}</span>
             <span>/</span>
-            <span className="uppercase">{article.kind}</span>
-            <span>/</span>
-            <span>
+            <span>{article.kind}</span>
+            <span className="ml-auto tabular-nums">
               Updated{" "}
               {article.updatedAt.toLocaleDateString("en-US", {
                 year: "numeric",
@@ -113,9 +119,9 @@ export default async function PublicArticlePage({
                 day: "numeric",
               })}
             </span>
-          </div>
+          </nav>
 
-          <h1 className="font-editorial mt-3 text-3xl leading-snug font-semibold text-[var(--ink-primary)]">
+          <h1 className="font-editorial mt-6 text-3xl leading-[1.2] font-semibold tracking-tight text-[var(--ink-primary)] sm:text-[34px]">
             {article.title}
           </h1>
 
@@ -125,32 +131,39 @@ export default async function PublicArticlePage({
             ))}
           </div>
 
-          <div className="mt-10 border-t border-[var(--border-hairline)] pt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-y border-[var(--border-hairline)] bg-[var(--bg-tint)] px-4 py-3.5 text-[13px]">
             <span className="text-[var(--ink-secondary)]">
-              Have a question not answered here?
+              Have a question not covered in this article?
             </span>
             <Link
               href={`/h/${workspace.slug}`}
-              className="font-medium text-[var(--accent-spruce)] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent-cobalt)] hover:underline"
             >
-              Ask on the help centre
+              <span>Ask on the help centre</span>
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
         </article>
 
         {siblingArticles.length > 0 ? (
-          <aside className="mx-auto mt-8 max-w-2xl">
-            <h2 className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+          <aside className="mx-auto mt-10 max-w-2xl">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               More in {article.category}
             </h2>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
               {siblingArticles.map((item) => (
                 <li key={item.id}>
                   <Link
                     href={`/h/${workspace.slug}/articles/${item.slug}`}
-                    className="text-sm text-[var(--accent-spruce)] hover:underline"
+                    className="group flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-[4px] text-[14px] hover:bg-[var(--bg-tint)]"
                   >
-                    {item.title}
+                    <span className="text-[var(--ink-primary)] group-hover:text-[var(--accent-cobalt)]">
+                      {item.title}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                      <span>{item.kind}</span>
+                      <ArrowRightIcon className="h-3.5 w-3.5 group-hover:text-[var(--accent-cobalt)]" />
+                    </span>
                   </Link>
                 </li>
               ))}

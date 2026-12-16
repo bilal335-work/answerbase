@@ -1,3 +1,5 @@
+![Answerbase](docs/logo.svg)
+
 # Answerbase
 
 Answerbase is an AI help centre for small SaaS teams. You add your articles and FAQs, visitors ask questions on your public help page, answers are composed strictly from matching docs with source citations, and anything the docs don't cover gets handed off to a human inbox.

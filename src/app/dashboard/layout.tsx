@@ -15,12 +15,24 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const openTicketCount = await prisma.ticket.count({
-    where: {
-      workspaceId: session.workspace.id,
-      status: "open",
-    },
-  });
+  const [openTicketCount, articleCount, queryCount] = await Promise.all([
+    prisma.ticket.count({
+      where: {
+        workspaceId: session.workspace.id,
+        status: "open",
+      },
+    }),
+    prisma.article.count({
+      where: {
+        workspaceId: session.workspace.id,
+      },
+    }),
+    prisma.queryEvent.count({
+      where: {
+        workspaceId: session.workspace.id,
+      },
+    }),
+  ]);
 
   return (
     <DashboardShell
@@ -28,6 +40,8 @@ export default async function DashboardLayout({
       user={session.user}
       role={session.role}
       openTicketCount={openTicketCount}
+      articleCount={articleCount}
+      queryCount={queryCount}
     >
       {children}
     </DashboardShell>

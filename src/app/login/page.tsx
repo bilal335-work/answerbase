@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DemoLoginButton } from "@/components/demo-login-button";
-import { BookOpenIcon } from "@/components/icons";
+import { Logo } from "@/components/logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,29 +39,38 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-4 py-12">
-      <div className="mx-auto w-full max-w-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-[var(--ink-primary)]"
-        >
-          <BookOpenIcon className="h-5 w-5 text-[var(--accent-spruce)]" />
-          <span className="font-editorial text-lg font-semibold">Answerbase</span>
-        </Link>
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
+      <header className="border-b border-[var(--border-hairline)]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3.5 sm:px-6">
+          <Logo href="/" />
+          <Link
+            href="/signup"
+            className="text-[13px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+          >
+            Create workspace
+          </Link>
+        </div>
+      </header>
 
-        <div className="mt-6 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6">
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--ink-primary)]">
-            Sign in to your workspace
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Enter your team credentials or use the fictional demo below.
-          </p>
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <div className="w-full max-w-[420px] rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <div className="border-b border-[var(--border-hairline)] px-6 py-5">
+            <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+              Workspace access
+            </p>
+            <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
+              Sign in to Answerbase
+            </h1>
+            <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+              Enter your team credentials or open the fictional demo workspace.
+            </p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[var(--ink-primary)]"
+                className="block text-xs font-medium text-[var(--ink-primary)]"
               >
                 Work email
               </label>
@@ -71,15 +80,15 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="mt-1.5 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-spruce)] focus:outline-none"
+                placeholder="claire@harborwell.co"
+                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[var(--ink-primary)]"
+                className="block text-xs font-medium text-[var(--ink-primary)]"
               >
                 Password
               </label>
@@ -89,12 +98,12 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-spruce)] focus:outline-none"
+                className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
               />
             </div>
 
             {error ? (
-              <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-[var(--accent-danger)]">
+              <p className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]">
                 {error}
               </p>
             ) : null}
@@ -102,46 +111,45 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-md bg-[var(--ink-primary)] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
+              className="h-9 w-full rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
             >
               {loading ? "Signing in..." : "Sign in"}
             </button>
           </form>
 
-          <div className="mt-6 border-t border-[var(--border-hairline)] pt-5">
-            <div className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-inset)] p-4">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
-                  Fictional demo account
-                </p>
-                <span className="font-mono text-xs text-[var(--ink-muted)]">
-                  Redbud Software
-                </span>
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                Pre-seeded with Fieldnote help articles, sample tickets, and query analytics.
-                Account: <span className="font-mono">nora@redbud.example</span>
+          <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] px-6 py-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
+                Fictional demo account
               </p>
-              <div className="mt-3">
-                <DemoLoginButton
-                  label="One-click demo sign in"
-                  className="w-full"
-                />
-              </div>
+              <span className="font-mono text-[11px] text-[var(--ink-muted)]">
+                Redbud Software
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              Pre-seeded with Fieldnote help articles, sample tickets, and query analytics.
+              Owner: <span className="font-mono text-[var(--ink-primary)]">nora@redbud.example</span>
+            </p>
+            <div className="mt-3">
+              <DemoLoginButton
+                label="One-click demo sign in"
+                variant="outline"
+                className="w-full"
+              />
             </div>
           </div>
 
-          <p className="mt-5 text-center text-sm text-[var(--ink-secondary)]">
+          <div className="border-t border-[var(--border-hairline)] px-6 py-3.5 text-center text-xs text-[var(--ink-secondary)]">
             Need a fresh workspace?{" "}
             <Link
               href="/signup"
-              className="font-medium text-[var(--accent-spruce)] hover:underline"
+              className="font-medium text-[var(--accent-cobalt)] hover:underline"
             >
               Create one
             </Link>
-          </p>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRightIcon, BookOpenIcon } from "@/components/icons";
+import {
+  ArrowUpRightIcon,
+  BarChartIcon,
+  BookOpenIcon,
+  InboxIcon,
+  MenuIcon,
+  XIcon,
+} from "@/components/icons";
+import { Logo } from "@/components/logo";
 
 interface DashboardShellProps {
   workspace: {
@@ -18,6 +26,8 @@ interface DashboardShellProps {
   };
   role: string;
   openTicketCount: number;
+  articleCount: number;
+  queryCount: number;
   children: React.ReactNode;
 }
 
@@ -26,11 +36,14 @@ export function DashboardShell({
   user,
   role,
   openTicketCount,
+  articleCount,
+  queryCount,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function handleLogout() {
     setSigningOut(true);
@@ -40,94 +53,243 @@ export function DashboardShell({
   }
 
   const navItems = [
-    { href: "/dashboard", label: "Knowledge base", match: pathname === "/dashboard" },
+    {
+      href: "/dashboard",
+      label: "Knowledge base",
+      count: articleCount,
+      match: pathname === "/dashboard",
+      icon: BookOpenIcon,
+      highlightCount: false,
+    },
     {
       href: "/dashboard/inbox",
       label: "Inbox",
-      badge: openTicketCount > 0 ? openTicketCount : undefined,
+      count: openTicketCount,
       match: pathname.startsWith("/dashboard/inbox"),
+      icon: InboxIcon,
+      highlightCount: openTicketCount > 0,
     },
     {
       href: "/dashboard/analytics",
       label: "Analytics",
+      count: queryCount,
       match: pathname.startsWith("/dashboard/analytics"),
+      icon: BarChartIcon,
+      highlightCount: false,
     },
   ];
 
+  const sidebarContent = (
+    <div className="flex h-full flex-col">
+      <div className="border-b border-[var(--border-hairline)] px-4 py-3.5">
+        <Logo href="/dashboard" size="sm" />
+      </div>
+
+      <div className="border-b border-[var(--border-hairline)] px-4 py-3">
+        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          Workspace
+        </p>
+        <p className="mt-0.5 truncate text-[13px] font-semibold text-[var(--ink-primary)]">
+          {workspace.productName}
+        </p>
+        <p className="truncate text-[11px] text-[var(--ink-muted)]">
+          {workspace.name}
+        </p>
+      </div>
+
+      <nav className="flex-1 space-y-5 py-4" aria-label="Workspace navigation">
+        <div>
+          <p className="px-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            Workbench
+          </p>
+          <ul className="mt-1.5 space-y-0.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex h-9 items-center justify-between border-l-2 px-3.5 text-[13px] transition-colors ${
+                      item.match
+                        ? "border-l-[var(--accent-cobalt)] bg-[var(--accent-cobalt-tint)] font-medium text-[var(--accent-cobalt)]"
+                        : "border-l-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-tint-hover)] hover:text-[var(--ink-primary)]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 truncate">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <span
+                      className={`ml-2 shrink-0 font-mono text-[11px] tabular-nums ${
+                        item.highlightCount
+                          ? "font-semibold text-[var(--status-open)]"
+                          : item.match
+                            ? "text-[var(--accent-cobalt)]"
+                            : "text-[var(--ink-muted)]"
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div>
+          <p className="px-4 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            Public
+          </p>
+          <ul className="mt-1.5 space-y-0.5">
+            <li>
+              <Link
+                href={`/h/${workspace.slug}`}
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex h-9 items-center justify-between border-l-2 border-l-transparent px-3.5 text-[13px] text-[var(--ink-secondary)] hover:bg-[var(--bg-tint-hover)] hover:text-[var(--ink-primary)]"
+              >
+                <span className="truncate">Help centre</span>
+                <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div className="mt-auto border-t border-[var(--border-hairline)] px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-[12px] font-medium text-[var(--ink-primary)]">
+              {user.name}
+            </p>
+            <p className="truncate font-mono text-[11px] text-[var(--ink-muted)]">
+              {user.email}
+            </p>
+          </div>
+          <span className="shrink-0 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+            {role}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={signingOut}
+          className="mt-3 flex h-8 w-full items-center justify-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[12px] font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-tint-hover)] hover:text-[var(--ink-primary)] disabled:opacity-50 cursor-pointer"
+        >
+          {signingOut ? "Signing out..." : "Sign out"}
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {workspace.isDemo ? (
-        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-inset)]">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-2 text-xs text-[var(--ink-secondary)]">
-            <span>
-              <strong className="font-semibold text-[var(--ink-primary)]">
-                Fictional demo workspace:
-              </strong>{" "}
-              You&apos;re signed in as {user.name} ({user.email}) for Redbud Software / Fieldnote.
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-ink)] text-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs sm:px-6">
+            <span className="text-white/80">
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white">
+                Fictional demo:
+              </span>{" "}
+              Signed in as {user.name} ({user.email}) for Redbud Software / Fieldnote.
             </span>
-            <span className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
+            <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/60">
               Role: {role}
             </span>
           </div>
         </div>
       ) : null}
 
-      <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex items-center gap-2 text-[var(--ink-primary)]">
-              <BookOpenIcon className="h-5 w-5 text-[var(--accent-spruce)]" />
-              <span className="font-editorial text-lg font-semibold">
+      <div className="flex flex-1 flex-col md:flex-row">
+        <aside className="hidden w-[228px] shrink-0 border-r border-[var(--border-hairline)] bg-[var(--bg-tint)] md:block">
+          <div className="sticky top-0 h-screen overflow-y-auto">
+            {sidebarContent}
+          </div>
+        </aside>
+
+        <header className="border-b border-[var(--border-hairline)] bg-[var(--bg-surface)] md:hidden">
+          <div className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Logo href="/dashboard" size="sm" />
+              <span className="text-[var(--border-strong)]">/</span>
+              <span className="truncate text-[13px] font-medium text-[var(--ink-secondary)]">
                 {workspace.productName}
               </span>
-              <span className="hidden sm:inline text-xs text-[var(--ink-muted)]">
-                by Answerbase
-              </span>
-            </Link>
-
-            <nav className="flex items-center gap-1" aria-label="Workspace navigation">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                    item.match
-                      ? "bg-[var(--bg-inset)] text-[var(--ink-primary)]"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {item.badge !== undefined ? (
-                    <span className="rounded bg-[var(--accent-ochre-soft)] px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--accent-ochre)]">
-                      {item.badge}
-                    </span>
-                  ) : null}
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-4 text-xs">
-            <Link
-              href={`/h/${workspace.slug}`}
-              className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-inset)]"
-            >
-              <span>Public help centre</span>
-              <ArrowRightIcon className="h-3.5 w-3.5" />
-            </Link>
+            </div>
             <button
               type="button"
-              onClick={handleLogout}
-              disabled={signingOut}
-              className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] disabled:opacity-50 cursor-pointer"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle workspace menu"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] text-[var(--ink-primary)] hover:bg-[var(--bg-tint)] cursor-pointer"
             >
-              {signingOut ? "Signing out..." : "Sign out"}
+              {mobileMenuOpen ? (
+                <XIcon className="h-4 w-4" />
+              ) : (
+                <MenuIcon className="h-4 w-4" />
+              )}
             </button>
           </div>
-        </div>
-      </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-8">{children}</main>
+          <nav
+            className="grid grid-cols-3 divide-x divide-[var(--border-hairline)] border-t border-[var(--border-hairline)]"
+            aria-label="Mobile workspace navigation"
+          >
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex h-9 items-center justify-center gap-1.5 px-2 text-[12px] ${
+                  item.match
+                    ? "bg-[var(--accent-cobalt-tint)] font-medium text-[var(--accent-cobalt)]"
+                    : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)]"
+                }`}
+              >
+                <span className="truncate">{item.label}</span>
+                <span className="font-mono text-[10px] tabular-nums opacity-80">
+                  {item.count}
+                </span>
+              </Link>
+            ))}
+          </nav>
+
+          {mobileMenuOpen ? (
+            <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] px-4 py-3 space-y-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[var(--ink-secondary)]">
+                  {user.name} ({user.email})
+                </span>
+                <span className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                  {role}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/h/${workspace.slug}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-primary)]"
+                >
+                  <span>Public help centre</span>
+                  <ArrowUpRightIcon className="h-3.5 w-3.5" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={signingOut}
+                  className="inline-flex h-8 items-center justify-center rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] cursor-pointer"
+                >
+                  {signingOut ? "Signing out..." : "Sign out"}
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </header>
+
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

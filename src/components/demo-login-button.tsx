@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 
 interface DemoLoginButtonProps {
   label?: string;
+  variant?: "cobalt" | "ink" | "outline";
   className?: string;
 }
 
 export function DemoLoginButton({
   label = "Open fictional demo workspace",
+  variant = "cobalt",
   className = "",
 }: DemoLoginButtonProps) {
   const router = useRouter();
@@ -35,18 +37,25 @@ export function DemoLoginButton({
     }
   }
 
+  const variantClasses =
+    variant === "cobalt"
+      ? "bg-[var(--accent-cobalt)] text-white hover:bg-[var(--accent-cobalt-hover)] border border-transparent"
+      : variant === "ink"
+        ? "bg-[var(--ink-primary)] text-white hover:opacity-90 border border-transparent"
+        : "bg-[var(--bg-surface)] text-[var(--ink-primary)] border border-[var(--border-strong)] hover:bg-[var(--bg-tint)]";
+
   return (
     <div>
       <button
         type="button"
         onClick={handleDemoLogin}
         disabled={loading}
-        className={`inline-flex items-center justify-center rounded-md bg-[var(--accent-spruce)] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--accent-spruce-hover)] disabled:opacity-60 cursor-pointer ${className}`}
+        className={`inline-flex items-center justify-center rounded-[6px] px-4 py-2 text-[13px] font-medium transition-colors disabled:opacity-60 cursor-pointer ${variantClasses} ${className}`}
       >
         {loading ? "Signing into Fieldnote demo..." : label}
       </button>
       {error ? (
-        <p className="mt-2 text-xs text-[var(--accent-danger)]">{error}</p>
+        <p className="mt-2 text-xs text-[var(--status-danger)]">{error}</p>
       ) : null}
     </div>
   );

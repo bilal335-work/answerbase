@@ -160,21 +160,24 @@ export function KnowledgeBaseManager({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
         <div>
-          <h1 className="font-editorial text-2xl font-semibold text-[var(--ink-primary)]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            Documentation
+          </p>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
             Knowledge base
           </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Articles and FAQs here are the only source used to answer visitor questions.
+          <p className="mt-0.5 text-[13px] text-[var(--ink-secondary)]">
+            Published entries here are the sole source used to answer visitor questions.
           </p>
         </div>
 
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-spruce)] px-3.5 py-2 text-sm font-medium text-white hover:bg-[var(--accent-spruce-hover)] cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] cursor-pointer"
         >
           <PlusIcon className="h-4 w-4" />
           <span>New article or FAQ</span>
@@ -184,10 +187,10 @@ export function KnowledgeBaseManager({
       {editor ? (
         <form
           onSubmit={handleSave}
-          className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 space-y-4"
+          className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)]"
         >
-          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
-            <h2 className="font-editorial text-lg font-semibold text-[var(--ink-primary)]">
+          <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
+            <h2 className="text-[14px] font-semibold text-[var(--ink-primary)]">
               {editor.mode === "create" ? "New knowledge base entry" : "Edit entry"}
             </h2>
             <button
@@ -199,138 +202,149 @@ export function KnowledgeBaseManager({
             </button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-12">
-            <div className="sm:col-span-6">
+          <div className="space-y-4 p-5">
+            <div className="grid gap-4 sm:grid-cols-12">
+              <div className="sm:col-span-6">
+                <label
+                  htmlFor="kb-title"
+                  className="block text-xs font-medium text-[var(--ink-secondary)]"
+                >
+                  Title
+                </label>
+                <input
+                  id="kb-title"
+                  type="text"
+                  required
+                  value={editor.title}
+                  onChange={(e) => setEditor({ ...editor, title: e.target.value })}
+                  placeholder="e.g. Exporting PDF reports and summary sheets"
+                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-4">
+                <label
+                  htmlFor="kb-category"
+                  className="block text-xs font-medium text-[var(--ink-secondary)]"
+                >
+                  Category
+                </label>
+                <input
+                  id="kb-category"
+                  list="kb-category-list"
+                  type="text"
+                  required
+                  value={editor.category}
+                  onChange={(e) => setEditor({ ...editor, category: e.target.value })}
+                  placeholder="e.g. Billing & seats"
+                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                />
+                <datalist id="kb-category-list">
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="kb-kind"
+                  className="block text-xs font-medium text-[var(--ink-secondary)]"
+                >
+                  Type
+                </label>
+                <select
+                  id="kb-kind"
+                  value={editor.kind}
+                  onChange={(e) =>
+                    setEditor({
+                      ...editor,
+                      kind: e.target.value === "faq" ? "faq" : "article",
+                    })
+                  }
+                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
+                >
+                  <option value="article">Article</option>
+                  <option value="faq">FAQ</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
               <label
-                htmlFor="kb-title"
+                htmlFor="kb-content"
                 className="block text-xs font-medium text-[var(--ink-secondary)]"
               >
-                Title
+                Body (plain paragraphs; separate sections with a blank line)
               </label>
-              <input
-                id="kb-title"
-                type="text"
+              <textarea
+                id="kb-content"
+                rows={7}
                 required
-                value={editor.title}
-                onChange={(e) => setEditor({ ...editor, title: e.target.value })}
-                placeholder="e.g. Exporting PDF reports and summary sheets"
-                className="mt-1 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm focus:border-[var(--accent-spruce)] focus:outline-none"
+                value={editor.content}
+                onChange={(e) => setEditor({ ...editor, content: e.target.value })}
+                placeholder="Write clear, specific facts so visitors get direct citations..."
+                className="mt-1.5 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] leading-relaxed text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
               />
             </div>
 
-            <div className="sm:col-span-4">
-              <label
-                htmlFor="kb-category"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
-                Category
-              </label>
-              <input
-                id="kb-category"
-                list="kb-category-list"
-                type="text"
-                required
-                value={editor.category}
-                onChange={(e) => setEditor({ ...editor, category: e.target.value })}
-                placeholder="e.g. Billing & seats"
-                className="mt-1 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm focus:border-[var(--accent-spruce)] focus:outline-none"
-              />
-              <datalist id="kb-category-list">
-                {categories.map((cat) => (
-                  <option key={cat} value={cat} />
-                ))}
-              </datalist>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="kb-kind"
-                className="block text-xs font-medium text-[var(--ink-secondary)]"
-              >
-                Type
-              </label>
-              <select
-                id="kb-kind"
-                value={editor.kind}
-                onChange={(e) =>
-                  setEditor({
-                    ...editor,
-                    kind: e.target.value === "faq" ? "faq" : "article",
-                  })
-                }
-                className="mt-1 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm focus:border-[var(--accent-spruce)] focus:outline-none"
-              >
-                <option value="article">Article</option>
-                <option value="faq">FAQ</option>
-              </select>
-            </div>
+            {formError ? (
+              <p className="rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-3 py-2 text-xs text-[var(--status-danger)]">
+                {formError}
+              </p>
+            ) : null}
           </div>
 
-          <div>
-            <label
-              htmlFor="kb-content"
-              className="block text-xs font-medium text-[var(--ink-secondary)]"
-            >
-              Body (plain paragraphs; separate sections with a blank line)
-            </label>
-            <textarea
-              id="kb-content"
-              rows={7}
-              required
-              value={editor.content}
-              onChange={(e) => setEditor({ ...editor, content: e.target.value })}
-              placeholder="Write clear, specific facts so visitors get direct citations..."
-              className="mt-1 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm leading-relaxed focus:border-[var(--accent-spruce)] focus:outline-none"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <label className="inline-flex items-center gap-2 text-sm text-[var(--ink-primary)] cursor-pointer">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
+            <label className="inline-flex items-center gap-2 text-[13px] text-[var(--ink-primary)] cursor-pointer">
               <input
                 type="checkbox"
                 checked={editor.published}
                 onChange={(e) => setEditor({ ...editor, published: e.target.checked })}
-                className="h-4 w-4 accent-[var(--accent-spruce)]"
+                className="h-4 w-4 rounded-[4px] accent-[var(--accent-cobalt)]"
               />
               <span>Published on public help centre</span>
             </label>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setEditor(null)}
-                className="rounded-md border border-[var(--border-strong)] px-3.5 py-2 text-sm text-[var(--ink-secondary)] hover:bg-[var(--bg-inset)] cursor-pointer"
+                className="h-8 rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:bg-[var(--bg-tint-hover)] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-md bg-[var(--accent-spruce)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-spruce-hover)] disabled:opacity-60 cursor-pointer"
+                className="h-8 rounded-[6px] bg-[var(--accent-cobalt)] px-3.5 text-xs font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
               >
-                {saving ? "Saving..." : editor.mode === "create" ? "Publish entry" : "Save changes"}
+                {saving
+                  ? "Saving..."
+                  : editor.mode === "create"
+                    ? "Publish entry"
+                    : "Save changes"}
               </button>
             </div>
           </div>
-
-          {formError ? (
-            <p className="text-sm text-[var(--accent-danger)]">{formError}</p>
-          ) : null}
         </form>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center divide-x divide-[var(--border-hairline)] overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
           <button
             type="button"
             onClick={() => setSelectedCategory("All")}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
+            className={`h-8 px-3 text-xs font-medium transition-colors cursor-pointer ${
               selectedCategory === "All"
                 ? "bg-[var(--ink-primary)] text-white"
-                : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
             }`}
           >
-            All ({articles.length})
+            All{" "}
+            <span className="ml-1 font-mono text-[11px] tabular-nums opacity-75">
+              {articles.length}
+            </span>
           </button>
           {categories.map((category) => {
             const count = articles.filter((a) => a.category === category).length;
@@ -339,13 +353,16 @@ export function KnowledgeBaseManager({
                 key={category}
                 type="button"
                 onClick={() => setSelectedCategory(category)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`h-8 px-3 text-xs font-medium transition-colors cursor-pointer ${
                   selectedCategory === category
                     ? "bg-[var(--ink-primary)] text-white"
-                    : "border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    : "text-[var(--ink-secondary)] hover:bg-[var(--bg-tint)] hover:text-[var(--ink-primary)]"
                 }`}
               >
-                {category} ({count})
+                {category}{" "}
+                <span className="ml-1 font-mono text-[11px] tabular-nums opacity-75">
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -358,95 +375,130 @@ export function KnowledgeBaseManager({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Filter entries..."
-            className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] py-1.5 pl-8 pr-3 text-xs text-[var(--ink-primary)] focus:border-[var(--accent-spruce)] focus:outline-none"
+            className="h-8 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-8 pr-3 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
           />
         </div>
       </div>
 
       {filteredArticles.length === 0 ? (
-        <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
-          <p className="text-sm text-[var(--ink-secondary)]">
+        <div className="rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center">
+          <p className="text-[13px] text-[var(--ink-secondary)]">
             No articles match this filter yet.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
-          <ul className="divide-y divide-[var(--border-hairline)]">
-            {filteredArticles.map((article) => (
-              <li
-                key={article.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] uppercase text-[var(--ink-muted)]">
-                      {article.kind}
-                    </span>
-                    <span className="text-[var(--border-strong)]">/</span>
-                    <span className="text-xs text-[var(--ink-secondary)]">
-                      {article.category}
-                    </span>
-                    {!article.published ? (
-                      <span className="rounded border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+        <div className="overflow-hidden rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <table className="w-full table-fixed border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                <th className="w-[46%] px-4 py-2.5 font-medium sm:w-[44%]">
+                  Title
+                </th>
+                <th className="hidden w-[22%] px-4 py-2.5 font-medium md:table-cell">
+                  Category
+                </th>
+                <th className="w-[22%] px-3 py-2.5 font-medium sm:w-[14%]">
+                  Status
+                </th>
+                <th className="hidden w-[12%] px-3 py-2.5 font-medium lg:table-cell">
+                  Updated
+                </th>
+                <th className="w-[32%] px-4 py-2.5 text-right font-medium sm:w-[20%]">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
+              {filteredArticles.map((article) => (
+                <tr
+                  key={article.id}
+                  className="transition-colors hover:bg-[var(--bg-tint)]"
+                >
+                  <td className="px-4 py-3 align-middle">
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <span className="shrink-0 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
+                          {article.kind}
+                        </span>
+                        <span className="truncate font-medium text-[var(--ink-primary)]">
+                          {article.title}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-[var(--ink-muted)] md:hidden">
+                        {article.category}
+                      </p>
+                    </div>
+                  </td>
+                  <td className="hidden px-4 py-3 align-middle text-xs text-[var(--ink-secondary)] md:table-cell">
+                    <span className="block truncate">{article.category}</span>
+                  </td>
+                  <td className="px-3 py-3 align-middle">
+                    {article.published ? (
+                      <span className="inline-flex items-center rounded-full border border-[var(--status-answered-border)] bg-[var(--status-answered-tint)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--status-answered)]">
+                        Published
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-tint)] px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                         Draft
                       </span>
-                    ) : null}
-                  </div>
-                  <h3 className="mt-1 text-sm font-medium text-[var(--ink-primary)]">
-                    {article.title}
-                  </h3>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--ink-muted)]">
-                    {article.content}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 text-xs">
-                  {article.published ? (
-                    <Link
-                      href={`/h/${workspaceSlug}/articles/${article.slug}`}
-                      className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline"
-                    >
-                      View
-                    </Link>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => openEdit(article)}
-                    className="font-medium text-[var(--accent-spruce)] hover:underline cursor-pointer"
-                  >
-                    Edit
-                  </button>
-                  {confirmDeleteId === article.id ? (
-                    <span className="inline-flex items-center gap-2">
+                    )}
+                  </td>
+                  <td className="hidden px-3 py-3 align-middle font-mono text-[11px] tabular-nums text-[var(--ink-muted)] lg:table-cell">
+                    {new Date(article.updatedAt).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </td>
+                  <td className="px-4 py-3 text-right align-middle text-xs">
+                    <div className="inline-flex items-center justify-end gap-3">
+                      {article.published ? (
+                        <Link
+                          href={`/h/${workspaceSlug}/articles/${article.slug}`}
+                          className="hidden text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline sm:inline"
+                        >
+                          View
+                        </Link>
+                      ) : null}
                       <button
                         type="button"
-                        disabled={deletingId === article.id}
-                        onClick={() => void handleDelete(article.id)}
-                        className="font-medium text-[var(--accent-danger)] hover:underline cursor-pointer"
+                        onClick={() => openEdit(article)}
+                        className="font-medium text-[var(--accent-cobalt)] hover:underline cursor-pointer"
                       >
-                        {deletingId === article.id ? "Deleting..." : "Confirm"}
+                        Edit
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(null)}
-                        className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(article.id)}
-                      className="text-[var(--ink-muted)] hover:text-[var(--accent-danger)] cursor-pointer"
-                    >
-                      Delete
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+                      {confirmDeleteId === article.id ? (
+                        <span className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={deletingId === article.id}
+                            onClick={() => void handleDelete(article.id)}
+                            className="font-medium text-[var(--status-danger)] hover:underline cursor-pointer"
+                          >
+                            {deletingId === article.id ? "..." : "Confirm"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="text-[var(--ink-muted)] hover:text-[var(--ink-primary)] cursor-pointer"
+                          >
+                            No
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(article.id)}
+                          className="text-[var(--ink-muted)] hover:text-[var(--status-danger)] cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

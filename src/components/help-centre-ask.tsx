@@ -1,8 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRightIcon, CheckCircleIcon, SearchIcon } from "@/components/icons";
+import {
+  AlertCircleIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  SearchIcon,
+} from "@/components/icons";
 
 interface Citation {
   number: number;
@@ -39,6 +44,7 @@ export function HelpCentreAsk({
   productName,
   isDemo,
 }: HelpCentreAskProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
@@ -49,6 +55,26 @@ export function HelpCentreAsk({
   const [submittingHandoff, setSubmittingHandoff] = useState(false);
   const [handoffError, setHandoffError] = useState<string | null>(null);
   const [handoffTicketId, setHandoffTicketId] = useState<string | null>(null);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      e.preventDefault();
+      inputRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   async function runQuestion(q: string) {
     const trimmed = q.trim();
@@ -125,101 +151,132 @@ export function HelpCentreAsk({
     }
   }
 
+  const topScore =
+    result?.citations && result.citations.length > 0
+      ? result.citations[0].score
+      : null;
+
   return (
     <section aria-label="Ask a question">
-      <form onSubmit={handleSubmit} className="relative">
+      <form onSubmit={handleSubmit}>
         <label htmlFor="help-question" className="sr-only">
           Ask a question about {productName}
         </label>
-        <div className="flex flex-col gap-2.5 sm:flex-row">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
             <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
+              ref={inputRef}
               id="help-question"
               type="text"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder={`Ask anything about ${productName}...`}
-              className="w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] py-3 pl-10 pr-4 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-spruce)] focus:outline-none"
+              className="h-11 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-10 pr-16 text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
             />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-tint)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] sm:inline-block"
+            >
+              /
+            </span>
           </div>
           <button
             type="submit"
             disabled={asking}
-            className="inline-flex items-center justify-center rounded-md bg-[var(--accent-spruce)] px-5 py-3 text-sm font-medium text-white hover:bg-[var(--accent-spruce-hover)] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-11 items-center justify-center rounded-[6px] bg-[var(--accent-cobalt)] px-5 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
           >
-            {asking ? "Checking docs..." : "Ask"}
+            {asking ? "Checking docs..." : "Ask docs"}
           </button>
         </div>
       </form>
 
       {isDemo ? (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--ink-muted)]">
-          <span>Try asking:</span>
-          {DEMO_SAMPLE_QUESTIONS.map((sample) => (
-            <button
-              key={sample}
-              type="button"
-              onClick={() => {
-                setQuestion(sample);
-                void runQuestion(sample);
-              }}
-              className="text-left text-[var(--ink-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 hover:text-[var(--ink-primary)] cursor-pointer"
-            >
-              {sample}
-            </button>
-          ))}
+        <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            Sample questions
+          </p>
+          <ul className="mt-1.5 divide-y divide-[var(--border-hairline)]">
+            {DEMO_SAMPLE_QUESTIONS.map((sample, idx) => (
+              <li key={sample}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuestion(sample);
+                    void runQuestion(sample);
+                  }}
+                  className="group flex w-full items-center justify-between gap-3 py-1.5 text-left text-[13px] text-[var(--ink-secondary)] hover:text-[var(--accent-cobalt)] cursor-pointer"
+                >
+                  <span className="flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="group-hover:underline">{sample}</span>
+                  </span>
+                  <ArrowRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--accent-cobalt)]" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 
       {askError ? (
-        <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-[var(--accent-danger)]">
+        <div className="mt-4 rounded-[6px] border border-[var(--status-danger-border)] bg-[var(--status-danger-tint)] px-4 py-3 text-[13px] text-[var(--status-danger)]">
           {askError}
         </div>
       ) : null}
 
       {result && result.answered ? (
-        <div className="mt-6 rounded-lg border border-[var(--border-hairline)] border-l-4 border-l-[var(--accent-spruce)] bg-[var(--bg-surface)] p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent-spruce)]">
+        <div className="mt-6 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--accent-cobalt)]">
               <CheckCircleIcon className="h-4 w-4" />
               <span>Answered from {productName} docs</span>
             </div>
-            <span className="font-mono text-xs text-[var(--ink-muted)]">
-              {result.mode === "llm"
-                ? "Phrased from retrieved passages"
-                : "Direct passage match"}
-            </span>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+              {topScore !== null ? (
+                <span>CONFIDENCE SCORE {topScore.toFixed(2)}</span>
+              ) : null}
+              <span>
+                {result.mode === "llm" ? "MODE: LLM" : "MODE: PASSAGES"}
+              </span>
+            </div>
           </div>
 
-          <div className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--ink-primary)] whitespace-pre-line">
+          <div className="px-5 py-5 text-[14px] leading-[1.7] text-[var(--ink-primary)] whitespace-pre-line">
             {result.answer}
           </div>
 
-          <div className="mt-6 border-t border-[var(--border-hairline)] pt-4">
-            <p className="font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
-              Sources cited ({result.citations.length})
-            </p>
-            <ol className="mt-3 space-y-3">
+          <div className="border-t border-[var(--border-hairline)]">
+            <div className="flex items-center justify-between border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-2.5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                Sources cited
+              </p>
+              <span className="font-mono text-[11px] tabular-nums text-[var(--ink-secondary)]">
+                {result.citations.length}
+              </span>
+            </div>
+            <ol className="divide-y divide-[var(--border-hairline)]">
               {result.citations.map((citation) => (
-                <li
-                  key={citation.articleId}
-                  className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-paper)] p-3.5"
-                >
+                <li key={citation.articleId} className="px-5 py-3.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <Link
                       href={`/h/${workspaceSlug}/articles/${citation.slug}`}
-                      className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-spruce)] hover:underline"
+                      className="group inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-primary)] hover:text-[var(--accent-cobalt)]"
                     >
-                      <span className="font-mono text-xs text-[var(--ink-muted)]">
+                      <span className="font-mono text-[12px] font-semibold text-[var(--accent-cobalt)]">
                         [{citation.number}]
                       </span>
-                      <span>{citation.title}</span>
-                      <ArrowRightIcon className="h-3.5 w-3.5" />
+                      <span className="group-hover:underline">
+                        {citation.title}
+                      </span>
+                      <ArrowRightIcon className="h-3.5 w-3.5 text-[var(--ink-muted)] group-hover:text-[var(--accent-cobalt)]" />
                     </Link>
-                    <span className="font-mono text-xs text-[var(--ink-muted)]">
-                      {citation.category}
-                    </span>
+                    <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+                      <span>{citation.category}</span>
+                      <span>SCORE {citation.score.toFixed(2)}</span>
+                    </div>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
                     &ldquo;{citation.excerpt}&rdquo;
@@ -232,22 +289,34 @@ export function HelpCentreAsk({
       ) : null}
 
       {result && !result.answered ? (
-        <div className="mt-6 rounded-lg border border-[var(--border-hairline)] border-l-4 border-l-[var(--accent-ochre)] bg-[var(--bg-surface)] p-6">
-          <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent-ochre)]">
-            Not covered in the docs
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink-primary)]">
-            {result.answer}
-          </p>
+        <div className="mt-6 rounded-[6px] border border-[var(--border-hairline)] border-l-2 border-l-[var(--status-open)] bg-[var(--bg-surface)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-3">
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--status-open)]">
+              <AlertCircleIcon className="h-4 w-4" />
+              <span>Not covered in the docs</span>
+            </div>
+            <span className="font-mono text-[11px] tabular-nums text-[var(--ink-muted)]">
+              CONFIDENCE SCORE 0.00
+            </span>
+          </div>
+
+          <div className="px-5 py-4">
+            <p className="text-[14px] leading-relaxed text-[var(--ink-primary)]">
+              {result.answer}
+            </p>
+          </div>
 
           {handoffTicketId ? (
-            <div className="mt-5 rounded-md border border-[var(--border-hairline)] bg-[var(--accent-spruce-soft)] p-4">
-              <p className="text-sm font-medium text-[var(--accent-spruce)]">
+            <div className="border-t border-[var(--border-hairline)] bg-[var(--status-answered-tint)] px-5 py-4">
+              <p className="text-[13px] font-medium text-[var(--status-answered)]">
                 Sent to the {productName} support team.
               </p>
               <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                 Your question is in the team inbox (reference{" "}
-                <span className="font-mono">{handoffTicketId.slice(0, 8)}</span>).
+                <span className="font-mono text-[var(--ink-primary)]">
+                  {handoffTicketId.slice(0, 8)}
+                </span>
+                ).
                 {handoffEmail.trim()
                   ? ` They'll reply to ${handoffEmail.trim()}.`
                   : " You didn't leave an email, so they'll review it to improve the docs."}
@@ -256,11 +325,16 @@ export function HelpCentreAsk({
           ) : (
             <form
               onSubmit={handleHandoffSubmit}
-              className="mt-5 space-y-4 border-t border-[var(--border-hairline)] pt-4"
+              className="space-y-4 border-t border-[var(--border-hairline)] bg-[var(--bg-tint)] px-5 py-5"
             >
-              <p className="text-sm font-medium text-[var(--ink-primary)]">
-                Ask a human on the {productName} team
-              </p>
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-[13px] font-semibold text-[var(--ink-primary)]">
+                  Ask a human on the {productName} team
+                </p>
+                <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+                  Handoff form
+                </span>
+              </div>
 
               <div>
                 <label
@@ -275,7 +349,7 @@ export function HelpCentreAsk({
                   required
                   value={handoffQuestion}
                   onChange={(e) => setHandoffQuestion(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-spruce)] focus:outline-none"
+                  className="mt-1.5 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] text-[var(--ink-primary)] focus:border-[var(--accent-cobalt)] focus:outline-none"
                 />
               </div>
 
@@ -291,19 +365,19 @@ export function HelpCentreAsk({
                   type="email"
                   value={handoffEmail}
                   onChange={(e) => setHandoffEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1 w-full rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-spruce)] focus:outline-none"
+                  placeholder="sam@harbourline.co.uk"
+                  className="mt-1.5 h-9 w-full rounded-[6px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 text-[13px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-cobalt)] focus:outline-none"
                 />
               </div>
 
               {handoffError ? (
-                <p className="text-xs text-[var(--accent-danger)]">{handoffError}</p>
+                <p className="text-xs text-[var(--status-danger)]">{handoffError}</p>
               ) : null}
 
               <button
                 type="submit"
                 disabled={submittingHandoff}
-                className="rounded-md bg-[var(--accent-ochre)] px-4 py-2 text-sm font-medium text-white hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-9 items-center rounded-[6px] bg-[var(--accent-cobalt)] px-4 text-[13px] font-medium text-white hover:bg-[var(--accent-cobalt-hover)] disabled:opacity-60 cursor-pointer"
               >
                 {submittingHandoff ? "Sending to team..." : "Send to support team"}
               </button>
