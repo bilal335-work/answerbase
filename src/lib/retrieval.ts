@@ -165,16 +165,17 @@ export class BM25Retriever implements Retriever {
     corpus: IndexableArticle[],
     options: RetrieveOptions = {}
   ): Promise<RetrievedPassage[]> {
+    const N = corpus.length;
     const limit = options.limit ?? 3;
-    const minScore = options.minScore ?? 1.1;
+    // Scale BM25+ score floor smoothly for tiny knowledge bases (1-3 docs), where IDF is naturally compressed
+    const defaultMinScore = N <= 2 ? 0.42 : N === 3 ? 0.78 : 1.1;
+    const minScore = options.minScore ?? defaultMinScore;
     const minIdfCoverage = options.minIdfCoverage ?? 0.34;
 
     const queryTokens = Array.from(new Set(tokenize(query)));
-    if (queryTokens.length === 0 || corpus.length === 0) {
+    if (queryTokens.length === 0 || N === 0) {
       return [];
     }
-
-    const N = corpus.length;
     const docs = corpus.map((article) => {
       const titleTokens = tokenize(article.title);
       const categoryTokens = tokenize(article.category);

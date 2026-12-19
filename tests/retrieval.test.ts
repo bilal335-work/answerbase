@@ -63,4 +63,26 @@ describe("BM25Retriever", () => {
     expect(await retriever.retrieve("the and or", corpus)).toEqual([]);
     expect(await retriever.retrieve("offline mode", [])).toEqual([]);
   });
+
+  it("matches relevant questions in a 1-article workspace while abstaining on unrelated ones", async () => {
+    const singleDoc: IndexableArticle[] = [
+      {
+        id: "one",
+        slug: "getting-started-guide",
+        title: "Getting started guide",
+        category: "Setup",
+        kind: "article",
+        content: "Install the app, sign in with your team email, and publish your first guide.",
+      },
+    ];
+    const hit = await retriever.retrieve("How do I get started?", singleDoc);
+    expect(hit.length).toBe(1);
+    expect(hit[0].slug).toBe("getting-started-guide");
+
+    const titleHit = await retriever.retrieve("Getting started guide", singleDoc);
+    expect(titleHit.length).toBe(1);
+
+    const miss = await retriever.retrieve("Do you offer satellite sync?", singleDoc);
+    expect(miss).toEqual([]);
+  });
 });

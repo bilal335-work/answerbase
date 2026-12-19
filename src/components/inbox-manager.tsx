@@ -390,8 +390,14 @@ export function InboxManager({
         )
       );
       setDraftStatuses((prev) => ({ ...prev, [ticketId]: updated.status }));
+      if (!overrideStatus && replyText.trim()) {
+        setDraftReplies((prev) => ({ ...prev, [ticketId]: "" }));
+      }
       setSavingId(null);
       setSavedNoticeId(ticketId);
+      window.setTimeout(() => {
+        setSavedNoticeId((curr) => (curr === ticketId ? null : curr));
+      }, 1600);
       router.refresh();
     } catch {
       setErrorById((prev) => ({
@@ -570,12 +576,17 @@ export function InboxManager({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  title="Mark closed"
-                  onClick={() => void handleSaveTicket(activeTicket.id, "closed")}
+                  title={activeTicket.status === "closed" ? "Reopen ticket" : "Mark closed"}
+                  onClick={() =>
+                    void handleSaveTicket(
+                      activeTicket.id,
+                      activeTicket.status === "closed" ? "open" : "closed"
+                    )
+                  }
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#18181c] px-3 text-xs font-medium text-[#d4d4d8] transition-colors duration-[450ms] ease-in-out hover:bg-[#222228] hover:text-white cursor-pointer"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#34d399]" />
-                  <span>Close</span>
+                  <span>{activeTicket.status === "closed" ? "Reopen" : "Close"}</span>
                 </button>
               </div>
             </div>

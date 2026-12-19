@@ -43,7 +43,7 @@ export interface AnalyticsViewProps {
 /**
  * Smoothly animates a number from 0 to target using ease-out cubic on mount.
  */
-function useCountUp(target: number, duration = 950) {
+function useCountUp(target: number, duration = 520) {
   const [value, setValue] = useState(0);
 
   useEffect(() => {
@@ -53,8 +53,10 @@ function useCountUp(target: number, duration = 950) {
     function tick(now: number) {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
-      setValue(Math.round(target * eased));
-      if (t < 1) {
+      if (t >= 1) {
+        setValue(target);
+      } else {
+        setValue(Math.round(target * eased));
         raf = requestAnimationFrame(tick);
       }
     }

@@ -710,7 +710,7 @@ export function SettingsProfilePanel({
                 </p>
 
                 <form onSubmit={addTeamMember} className="mt-4 space-y-4">
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <input
                       type="text"
                       value={inviteName}

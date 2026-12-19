@@ -298,7 +298,9 @@ export function LiveDemoChat({
         if (done && streamTimerRef.current !== null) {
           window.clearInterval(streamTimerRef.current);
           streamTimerRef.current = null;
-          router.refresh();
+          if (data.queryEventId) {
+            router.refresh();
+          }
         }
       }, 24);
     } catch {

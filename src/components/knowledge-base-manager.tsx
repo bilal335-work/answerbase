@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Check,
@@ -63,6 +64,7 @@ export function KnowledgeBaseManager({
   workspaceSlug,
   initialArticles,
 }: KnowledgeBaseManagerProps) {
+  const router = useRouter();
   const [articles, setArticles] = useState<ArticleRecord[]>(initialArticles);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchTerm, setSearchTerm] = useState("");
@@ -277,6 +279,7 @@ export function KnowledgeBaseManager({
       setEditor(toEditorState(saved));
       setSaving(false);
       setSavedNotice(true);
+      router.refresh();
     } catch {
       setFormError("Could not reach the server to save.");
       setSaving(false);
@@ -297,6 +300,7 @@ export function KnowledgeBaseManager({
           setSelectedId(null);
           setEditor(null);
         }
+        router.refresh();
       } else {
         setDeleteError("Could not delete that article.");
       }
@@ -422,17 +426,33 @@ export function KnowledgeBaseManager({
         <div className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
           {filteredArticles.length === 0 ? (
             <div className="px-4 py-10 text-center">
-              <p className="text-xs text-[#71717a]">No matching articles.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory("All");
-                  setSearchTerm("");
-                }}
-                className="mt-3 rounded-lg border border-white/10 bg-[#18181c] px-3 py-1.5 text-xs text-white hover:bg-[#222228] cursor-pointer"
-              >
-                Reset filters
-              </button>
+              {articles.length === 0 ? (
+                <>
+                  <p className="text-xs text-[#71717a]">No articles yet.</p>
+                  <button
+                    type="button"
+                    onClick={openCreate}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#18181c] px-3 py-1.5 text-xs text-white hover:bg-[#222228] cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>New article</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-[#71717a]">No matching articles.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory("All");
+                      setSearchTerm("");
+                    }}
+                    className="mt-3 rounded-lg border border-white/10 bg-[#18181c] px-3 py-1.5 text-xs text-white hover:bg-[#222228] cursor-pointer"
+                  >
+                    Reset filters
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             filteredArticles.map((article) => {
