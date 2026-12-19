@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { clearSessionCookie, getSession } from "@/lib/auth";
 import { canManageWorkspace } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slug";
@@ -85,6 +85,58 @@ export async function PATCH(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Could not update workspace settings." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE() {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+  }
+
+  if (session.role !== "owner") {
+    return NextResponse.json(
+      { error: "Only a workspace owner can delete the workspace." },
+      { status: 403 }
+    );
+  }
+
+  if (session.workspace.isDemo) {
+    return NextResponse.json(
+      { error: "The demo workspace cannot be deleted." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const members = await prisma.workspaceMember.findMany({
+      where: { workspaceId: session.workspace.id },
+      select: { userId: true },
+    });
+    const memberUserIds = members.map((m) => m.userId);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.workspace.delete({
+        where: { id: session.workspace.id },
+      });
+
+      for (const userId of memberUserIds) {
+        const remaining = await tx.workspaceMember.count({
+          where: { userId },
+        });
+        if (remaining === 0) {
+          await tx.user.delete({ where: { id: userId } });
+        }
+      }
+    });
+
+    await clearSessionCookie();
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Could not delete workspace right now." },
       { status: 500 }
     );
   }

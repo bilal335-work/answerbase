@@ -43,6 +43,7 @@ interface SettingsProfilePanelProps {
     productName: string;
     slug: string;
     description: string;
+    isDemo?: boolean;
   };
   initialMembers: TeamMemberItem[];
 }
@@ -92,6 +93,8 @@ export function SettingsProfilePanel({
   const [wsSlug, setWsSlug] = useState(workspace.slug);
   const [wsDesc, setWsDesc] = useState(workspace.description);
   const [wsSaving, setWsSaving] = useState(false);
+  const [wsDeleting, setWsDeleting] = useState(false);
+  const [wsConfirmDelete, setWsConfirmDelete] = useState(false);
   const [wsMsg, setWsMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   // Team state
@@ -217,6 +220,27 @@ export function SettingsProfilePanel({
       setWsMsg({ type: "err", text: "Could not reach the server." });
     } finally {
       setWsSaving(false);
+    }
+  }
+
+  async function deleteWorkspace() {
+    setWsDeleting(true);
+    setWsMsg(null);
+    try {
+      const res = await fetch("/api/settings/workspace", {
+        method: "DELETE",
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok) {
+        setWsMsg({ type: "err", text: data.error ?? "Could not delete workspace." });
+        setWsDeleting(false);
+        return;
+      }
+      router.push("/");
+      router.refresh();
+    } catch {
+      setWsMsg({ type: "err", text: "Could not reach the server." });
+      setWsDeleting(false);
     }
   }
 
@@ -521,7 +545,8 @@ export function SettingsProfilePanel({
 
         {/* WORKSPACE TAB */}
         {tab === "workspace" ? (
-          <section className="rounded-2xl border border-white/[0.08] bg-[#111114] p-6">
+          <div className="space-y-5">
+            <section className="rounded-2xl border border-white/[0.08] bg-[#111114] p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-4">
               <div>
                 <h2 className="text-base font-semibold text-white">
@@ -624,6 +649,52 @@ export function SettingsProfilePanel({
               ) : null}
             </form>
           </section>
+
+            {role === "owner" && !workspace.isDemo ? (
+              <section className="rounded-2xl border border-red-500/20 bg-[#111114] p-6">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-sm font-semibold text-white">
+                      Delete workspace
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#8e8e98]">
+                      Permanently deletes this workspace, its articles, tickets, and analytics.
+                    </p>
+                  </div>
+                  {wsConfirmDelete ? (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setWsConfirmDelete(false)}
+                        disabled={wsDeleting}
+                        className="inline-flex h-9 items-center rounded-lg border border-white/[0.1] bg-[#18181c] px-3 text-xs font-medium text-[#d4d4d8] hover:text-white cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={wsDeleting}
+                        onClick={() => void deleteWorkspace()}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-red-600 px-3.5 text-xs font-medium text-white hover:bg-red-500 disabled:opacity-60 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>{wsDeleting ? "Deleting..." : "Confirm delete"}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setWsConfirmDelete(true)}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-4 text-xs font-medium text-red-400 transition-colors hover:bg-red-500 hover:text-white cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete workspace</span>
+                    </button>
+                  )}
+                </div>
+              </section>
+            ) : null}
+          </div>
         ) : null}
 
         {/* TEAM TAB */}
