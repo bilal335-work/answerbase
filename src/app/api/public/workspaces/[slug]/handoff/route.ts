@@ -30,7 +30,7 @@ export async function POST(
     const visitorEmail = body.visitorEmail?.trim() || null;
     const queryEventId = body.queryEventId?.trim() || null;
 
-    if (question.length < 3) {
+    if (question.length === 0) {
       return NextResponse.json(
         { error: "Please include the question you want the team to answer." },
         { status: 400 }

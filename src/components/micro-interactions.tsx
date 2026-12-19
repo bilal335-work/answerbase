@@ -56,15 +56,15 @@ export function ToggleSwitch({
       />
       <span
         aria-hidden="true"
-        className="mi-toggle-track relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-tint)] p-0.5 peer-checked:border-[var(--accent-primary)] peer-checked:bg-[var(--accent-primary)] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--accent-primary)] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[var(--bg-tint)] peer-disabled:opacity-50"
+        className="mi-toggle-track relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-white/15 bg-[#242428] p-[3px] peer-checked:border-[#1488fc] peer-checked:bg-[#1488fc] peer-focus-visible:ring-2 peer-focus-visible:ring-[#1488fc] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#09090b] peer-disabled:opacity-50"
       >
         <span
-          className={`mi-toggle-knob-pos block h-3.5 w-3.5 ${
-            checked ? "translate-x-4" : "translate-x-0"
+          className={`mi-toggle-knob-pos block h-4 w-4 ${
+            checked ? "translate-x-5" : "translate-x-0"
           }`}
         >
           <span
-            className={`block h-full w-full rounded-full bg-[var(--ink-inverse)] shadow-sm ${
+            className={`block h-full w-full rounded-full bg-white shadow-sm ${
               squashDir === "on"
                 ? "mi-toggle-squash-on"
                 : squashDir === "off"
@@ -74,7 +74,7 @@ export function ToggleSwitch({
           />
         </span>
       </span>
-      <span>{label}</span>
+      <span className="min-w-[64px] whitespace-nowrap">{label}</span>
     </label>
   );
 }
@@ -421,13 +421,13 @@ export function FilterTabs<T extends string = string>({
       ref={containerRef}
       role="group"
       aria-label={ariaLabel}
-      className={`relative inline-flex flex-wrap items-center gap-0.5 rounded-[20px] bg-[var(--bg-tint)] p-1 sm:rounded-full ${className}`}
+      className={`relative inline-flex flex-wrap items-center gap-0.5 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--bg-tint)] p-1 ${className}`}
     >
       {pill.ready ? (
         <span
           aria-hidden="true"
           style={pillStyle}
-          className="mi-tab-pill pointer-events-none absolute z-0 rounded-full bg-[var(--bg-surface)] shadow-sm"
+          className="mi-tab-pill pointer-events-none absolute z-0 rounded-[2px] bg-[var(--bg-surface)] shadow-sm"
         />
       ) : null}
 
@@ -446,7 +446,7 @@ export function FilterTabs<T extends string = string>({
             type="button"
             aria-pressed={isActive}
             onClick={() => onChange(item.value)}
-            className={`mi-tab-button relative z-10 h-8 rounded-full px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-inset ${
+            className={`mi-tab-button relative z-10 h-8 rounded-[2px] px-3 text-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:ring-inset ${
               isActive
                 ? `${pill.ready ? "" : "bg-[var(--bg-surface)] "}font-semibold text-[var(--ink-primary)]`
                 : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"

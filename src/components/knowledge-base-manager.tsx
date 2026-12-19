@@ -2,10 +2,19 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { PlusIcon } from "@/components/icons";
 import {
-  ExpandableSearch,
-  FilterTabs,
+  BookOpen,
+  Check,
+  FileText,
+  ListFilter,
+  Plus,
+  Save,
+  Search,
+  SquarePen,
+  Trash2,
+} from "lucide-react";
+import { CategoryCombobox, CustomSelect } from "@/components/custom-select";
+import {
   HoldToConfirmButton,
   ToggleSwitch,
 } from "@/components/micro-interactions";
@@ -37,16 +46,18 @@ interface EditorState {
 }
 
 const KB_FILTERS_STORAGE_KEY = "answerbase-kb-filters";
-const KB_SCROLL_STORAGE_KEY = "answerbase-kb-scroll";
 
-const EMPTY_EDITOR: EditorState = {
-  mode: "create",
-  title: "",
-  category: "",
-  kind: "article",
-  content: "",
-  published: true,
-};
+function toEditorState(article: ArticleRecord): EditorState {
+  return {
+    mode: "edit",
+    id: article.id,
+    title: article.title,
+    category: article.category,
+    kind: article.kind === "faq" ? "faq" : "article",
+    content: article.content,
+    published: article.published,
+  };
+}
 
 export function KnowledgeBaseManager({
   workspaceSlug,
@@ -55,31 +66,42 @@ export function KnowledgeBaseManager({
   const [articles, setArticles] = useState<ArticleRecord[]>(initialArticles);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchTerm, setSearchTerm] = useState("");
-  const [editor, setEditor] = useState<EditorState | null>(null);
+  const [filterMenuOpen, setFilterMenuOpen] = useState(false);
+  const [leftWidthPct, setLeftWidthPct] = useState(28);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const filterMenuRef = useRef<HTMLDivElement>(null);
+
+  const [selectedId, setSelectedId] = useState<string | null>(
+    initialArticles[0]?.id ?? null
+  );
+  const [editor, setEditor] = useState<EditorState | null>(
+    initialArticles[0] ? toEditorState(initialArticles[0]) : null
+  );
   const [saving, setSaving] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [filtersHydrated, setFiltersHydrated] = useState(false);
-  const scrollRestoredRef = useRef(false);
-  const scrollSavedOnClickRef = useRef(false);
 
   const categories = useMemo(() => {
     const set = new Set(articles.map((a) => a.category));
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [articles]);
 
-  function saveScrollPosition() {
-    try {
-      window.sessionStorage.setItem(
-        KB_SCROLL_STORAGE_KEY,
-        String(window.scrollY)
-      );
-    } catch {
-      // Ignore storage failures in restricted browsing modes.
+  useEffect(() => {
+    function onOutsideClick(e: MouseEvent) {
+      if (
+        filterMenuRef.current &&
+        !filterMenuRef.current.contains(e.target as Node)
+      ) {
+        setFilterMenuOpen(false);
+      }
     }
-  }
+    document.addEventListener("mousedown", onOutsideClick);
+    return () => document.removeEventListener("mousedown", onOutsideClick);
+  }, []);
 
   useEffect(() => {
     try {
@@ -92,9 +114,7 @@ export function KnowledgeBaseManager({
         }
         if (urlSearch !== null) setSearchTerm(urlSearch);
         setFiltersHydrated(true);
-        return () => {
-          if (!scrollSavedOnClickRef.current) saveScrollPosition();
-        };
+        return;
       }
       const raw = window.sessionStorage.getItem(KB_FILTERS_STORAGE_KEY);
       if (raw) {
@@ -113,16 +133,9 @@ export function KnowledgeBaseManager({
         }
       }
     } catch {
-      // Ignore malformed or unavailable sessionStorage.
+      // Ignore storage errors
     }
     setFiltersHydrated(true);
-
-    return () => {
-      if (!scrollSavedOnClickRef.current) {
-        saveScrollPosition();
-      }
-    };
-    // Run only on mount/unmount to avoid overwriting user changes before hydration.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -134,7 +147,7 @@ export function KnowledgeBaseManager({
         JSON.stringify({ category: selectedCategory, searchTerm })
       );
     } catch {
-      // Ignore storage failures.
+      // Ignore storage errors
     }
     const params = new URLSearchParams(window.location.search);
     if (selectedCategory === "All") params.delete("category");
@@ -142,38 +155,30 @@ export function KnowledgeBaseManager({
     if (searchTerm.trim()) params.set("q", searchTerm);
     else params.delete("q");
     const query = params.toString();
-    window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
+    window.history.replaceState(
+      null,
+      "",
+      query ? `?${query}` : window.location.pathname
+    );
   }, [selectedCategory, searchTerm, filtersHydrated]);
 
-  useEffect(() => {
-    if (!filtersHydrated || scrollRestoredRef.current) return;
-    scrollRestoredRef.current = true;
-    try {
-      const raw = window.sessionStorage.getItem(KB_SCROLL_STORAGE_KEY);
-      if (!raw) return;
-      window.sessionStorage.removeItem(KB_SCROLL_STORAGE_KEY);
-      const y = Number(raw);
-      if (Number.isFinite(y) && y > 0) {
-        window.requestAnimationFrame(() => {
-          window.scrollTo(0, y);
-        });
-      }
-    } catch {
-      // Ignore storage failures.
-    }
-  }, [filtersHydrated]);
+  function startResize(e: React.PointerEvent<HTMLDivElement>) {
+    e.preventDefault();
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
 
-  const categoryTabs = useMemo(
-    () => [
-      { value: "All", label: "All", count: articles.length },
-      ...categories.map((category) => ({
-        value: category,
-        label: category,
-        count: articles.filter((a) => a.category === category).length,
-      })),
-    ],
-    [articles, categories]
-  );
+    const onMove = (ev: PointerEvent) => {
+      const pct = ((ev.clientX - rect.left) / rect.width) * 100;
+      setLeftWidthPct(Math.max(20, Math.min(44, pct)));
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
 
   const filteredArticles = useMemo(() => {
     const query = searchTerm.trim().toLowerCase();
@@ -190,27 +195,36 @@ export function KnowledgeBaseManager({
     });
   }, [articles, selectedCategory, searchTerm]);
 
-  function openCreate() {
+  const selectedArticle = useMemo(
+    () => articles.find((a) => a.id === selectedId) ?? null,
+    [articles, selectedId]
+  );
+
+  function selectArticle(article: ArticleRecord) {
+    setSelectedId(article.id);
+    setEditor(toEditorState(article));
     setFormError(null);
+    setDeleteError(null);
+    setConfirmDeleteId(null);
+    setSavedNotice(false);
+  }
+
+  function openCreate() {
+    setSelectedId(null);
+    setFormError(null);
+    setDeleteError(null);
+    setConfirmDeleteId(null);
+    setSavedNotice(false);
     setEditor({
-      ...EMPTY_EDITOR,
+      mode: "create",
+      title: "",
       category:
         selectedCategory !== "All"
           ? selectedCategory
           : categories[0] ?? "General",
-    });
-  }
-
-  function openEdit(article: ArticleRecord) {
-    setFormError(null);
-    setEditor({
-      mode: "edit",
-      id: article.id,
-      title: article.title,
-      category: article.category,
-      kind: article.kind === "faq" ? "faq" : "article",
-      content: article.content,
-      published: article.published,
+      kind: "article",
+      content: "",
+      published: true,
     });
   }
 
@@ -220,14 +234,7 @@ export function KnowledgeBaseManager({
 
     setSaving(true);
     setFormError(null);
-
-    const payload = {
-      title: editor.title,
-      category: editor.category,
-      kind: editor.kind,
-      content: editor.content,
-      published: editor.published,
-    };
+    setSavedNotice(false);
 
     try {
       const url =
@@ -239,7 +246,13 @@ export function KnowledgeBaseManager({
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          title: editor.title,
+          category: editor.category,
+          kind: editor.kind,
+          content: editor.content,
+          published: editor.published,
+        }),
       });
 
       const data = (await res.json()) as {
@@ -248,26 +261,24 @@ export function KnowledgeBaseManager({
       };
       if (!res.ok || !data.article) {
         setFormError(
-          data.error ??
-            "Could not save this entry. Check the fields and try again, your draft is still open."
+          data.error ?? "Could not save this entry. Check the fields and try again."
         );
         setSaving(false);
         return;
       }
 
       const saved = data.article;
-      setArticles((prev) => {
-        if (editor.mode === "create") {
-          return [saved, ...prev];
-        }
-        return prev.map((item) => (item.id === saved.id ? saved : item));
-      });
-      setEditor(null);
-      setSaving(false);
-    } catch {
-      setFormError(
-        "Could not reach the server to save. Check your connection and try again, your draft is still open."
+      setArticles((prev) =>
+        editor.mode === "create"
+          ? [saved, ...prev]
+          : prev.map((item) => (item.id === saved.id ? saved : item))
       );
+      setSelectedId(saved.id);
+      setEditor(toEditorState(saved));
+      setSaving(false);
+      setSavedNotice(true);
+    } catch {
+      setFormError("Could not reach the server to save.");
       setSaving(false);
     }
   }
@@ -278,16 +289,19 @@ export function KnowledgeBaseManager({
     try {
       const res = await fetch(`/api/articles/${id}`, { method: "DELETE" });
       if (res.ok) {
-        setArticles((prev) => prev.filter((item) => item.id !== id));
+        const remaining = articles.filter((item) => item.id !== id);
+        setArticles(remaining);
+        if (remaining[0]) {
+          selectArticle(remaining[0]);
+        } else {
+          setSelectedId(null);
+          setEditor(null);
+        }
       } else {
-        setDeleteError(
-          "Could not delete that article. It is still in the list, try again in a moment."
-        );
+        setDeleteError("Could not delete that article.");
       }
     } catch {
-      setDeleteError(
-        "Could not reach the server to delete. Check your connection and try again, the article is still in the list."
-      );
+      setDeleteError("Could not reach the server to delete.");
     } finally {
       setDeletingId(null);
       setConfirmDeleteId(null);
@@ -297,380 +311,353 @@ export function KnowledgeBaseManager({
   const editorWordCount = editor
     ? editor.content.trim().split(/\s+/).filter(Boolean).length
     : 0;
-  const editorParagraphCount = editor
-    ? editor.content.split(/\n{2,}/).filter((p) => p.trim().length > 0).length
-    : 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Knowledge base
-          </h1>
-          <p className="mt-0.5 text-[13px] text-[var(--ink-secondary)]">
-            Published articles are the only source used to answer visitor
-            questions.
+    <div
+      ref={containerRef}
+      className="flex min-h-[calc(100dvh-96px)] flex-col bg-[#09090b] text-white md:h-dvh md:flex-row md:overflow-hidden"
+    >
+      {/* LEFT PANEL: Chat-template Article List */}
+      <div
+        style={{ "--left-w": `${leftWidthPct}%` } as React.CSSProperties}
+        className="flex w-full shrink-0 flex-col border-b border-white/[0.08] bg-[#111114] md:h-dvh md:w-[var(--left-w)] md:min-w-[260px] md:border-b-0"
+      >
+        {/* Top Header */}
+        <div className="flex h-14 shrink-0 items-center justify-between px-4">
+          <p className="text-[16px] font-semibold tracking-[-0.01em] text-white">
+            Knowledge Base
           </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={openCreate}
-          className="btn-primary h-9 gap-1.5 px-3.5 text-[13px]"
-        >
-          <PlusIcon className="h-4 w-4" />
-          <span>New article or FAQ</span>
-        </button>
-      </div>
-
-      {editor ? (
-        <form
-          onSubmit={handleSave}
-          className="rounded-[var(--radius-panel)] bg-[var(--bg-surface)] p-5 sm:p-6"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-base font-semibold">
-              {editor.mode === "create" ? "New article" : "Edit article"}
-            </h2>
-            <span className="tabular-nums text-xs text-[var(--ink-muted)]">
-              {editorWordCount} words, {editorParagraphCount} paragraphs
-            </span>
-          </div>
-
-          <div className="grid lg:grid-cols-12">
-
-            <div className="space-y-4 pt-5 lg:col-span-8 lg:pr-8">
-              <div>
-                <label
-                  htmlFor="kb-title"
-                  className="block text-xs font-semibold text-[var(--ink-primary)]"
-                >
-                  Title
-                </label>
-                <input
-                  id="kb-title"
-                  type="text"
-                  required
-                  value={editor.title}
-                  onChange={(e) =>
-                    setEditor({ ...editor, title: e.target.value })
-                  }
-                  placeholder="e.g. Exporting PDF reports and summary sheets"
-                  className="field mt-1.5 h-9 w-full px-3 text-[13px]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="kb-content"
-                  className="block text-xs font-semibold text-[var(--ink-primary)]"
-                >
-                  Body (plain paragraphs; separate sections with a blank line)
-                </label>
-                <textarea
-                  id="kb-content"
-                  rows={8}
-                  required
-                  value={editor.content}
-                  onChange={(e) =>
-                    setEditor({ ...editor, content: e.target.value })
-                  }
-                  placeholder="Write clear, specific facts so visitors get direct citations..."
-                  className="field mt-1.5 w-full px-3.5 py-2.5 text-[16px] leading-[1.65]"
-                />
-              </div>
-
-              {formError ? (
-                <p
-                  role="alert"
-                  className="text-sm text-[var(--status-danger)]"
-                >
-                  {formError}
-                </p>
-              ) : null}
-            </div>
-
-
-            <aside className="space-y-4 pt-6 lg:col-span-4 lg:pt-5">
-
-              <div>
-                <label
-                  htmlFor="kb-category"
-                  className="block text-xs font-semibold text-[var(--ink-primary)]"
-                >
-                  Category
-                </label>
-                <input
-                  id="kb-category"
-                  list="kb-category-list"
-                  type="text"
-                  required
-                  value={editor.category}
-                  onChange={(e) =>
-                    setEditor({ ...editor, category: e.target.value })
-                  }
-                  placeholder="e.g. Billing & seats"
-                  className="field mt-1.5 h-9 w-full px-3 text-[13px]"
-                />
-                <datalist id="kb-category-list">
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat} />
-                  ))}
-                </datalist>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="kb-kind"
-                  className="block text-xs font-semibold text-[var(--ink-primary)]"
-                >
-                  Type
-                </label>
-                <select
-                  id="kb-kind"
-                  value={editor.kind}
-                  onChange={(e) =>
-                    setEditor({
-                      ...editor,
-                      kind: e.target.value === "faq" ? "faq" : "article",
-                    })
-                  }
-                  className="field mt-1.5 h-9 w-full px-2.5 text-[13px]"
-                >
-                  <option value="article">Article</option>
-                  <option value="faq">FAQ</option>
-                </select>
-              </div>
-
-              <div className="border-t border-[var(--border-hairline)] pt-4">
-                <ToggleSwitch
-                  checked={editor.published}
-                  onChange={(published) => setEditor({ ...editor, published })}
-                  label="Published on public help centre"
-                />
-                <p className="mt-2 text-[12px] leading-relaxed text-[var(--ink-secondary)]">
-                  {editor.published
-                    ? "Visitors can read it, and answers can quote it."
-                    : "Private draft. Answers will not use it yet."}
-                </p>
-              </div>
-            </aside>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={() => setEditor(null)}
-              className="btn-secondary h-8 px-3 text-xs"
+              onClick={openCreate}
+              title="New article or FAQ"
+              aria-label="New article or FAQ"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#a1a1aa] transition-colors duration-[450ms] ease-in-out hover:bg-white/[0.07] hover:text-white cursor-pointer"
             >
-              Cancel
+              <SquarePen className="h-[18px] w-[18px]" />
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="btn-primary h-8 min-w-[7.5rem] px-3.5 text-xs disabled:opacity-60"
-            >
-              {saving
-                ? "Saving..."
-                : editor.mode === "create"
-                  ? "Save article"
-                  : "Save changes"}
-            </button>
-          </div>
-        </form>
-      ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <FilterTabs
-          items={categoryTabs}
-          value={selectedCategory}
-          onChange={setSelectedCategory}
-          ariaLabel="Filter articles by category"
-        />
-
-        <ExpandableSearch
-          value={searchTerm}
-          onChange={setSearchTerm}
-          placeholder="Search articles"
-          label="Search articles"
-        />
-      </div>
-
-      {deleteError ? (
-        <p
-          role="alert"
-          className="text-sm text-[var(--status-danger)]"
-        >
-          {deleteError}
-        </p>
-      ) : null}
-
-      {filteredArticles.length === 0 ? (
-        <div className="border-y border-[var(--border-hairline)] py-10 text-center">
-          {articles.length === 0 ? (
-            <div className="mx-auto max-w-md space-y-3">
-              <p className="text-[13px] text-[var(--ink-secondary)]">
-                No articles yet. Published articles are what answer visitor
-                questions on your public help centre.
-              </p>
+            <div ref={filterMenuRef} className="relative">
               <button
                 type="button"
-                onClick={openCreate}
-                className="btn-primary h-8 px-3.5 text-xs"
+                onClick={() => setFilterMenuOpen((prev) => !prev)}
+                title="Filter by category"
+                aria-label="Filter by category"
+                aria-expanded={filterMenuOpen}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-[450ms] ease-in-out cursor-pointer ${
+                  selectedCategory !== "All" || filterMenuOpen
+                    ? "bg-white/[0.1] text-white"
+                    : "text-[#a1a1aa] hover:bg-white/[0.07] hover:text-white"
+                }`}
               >
-                Write your first article
+                <ListFilter className="h-[18px] w-[18px]" />
               </button>
+
+              {filterMenuOpen ? (
+                <div className="absolute right-0 top-10 z-30 w-56 rounded-xl border border-white/10 bg-[#18181c] p-1.5 shadow-2xl">
+                  <p className="font-eyebrow px-2.5 py-1.5 text-[10px] text-[#71717a]">
+                    Filter by category
+                  </p>
+                  <div className="my-1 border-t border-white/[0.08]" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory("All");
+                      setFilterMenuOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                      selectedCategory === "All"
+                        ? "bg-[#1488fc]/20 font-medium text-white"
+                        : "text-[#d4d4d8] hover:bg-white/[0.06]"
+                    }`}
+                  >
+                    <span>All categories</span>
+                    <span className="tabular-nums text-[11px] text-[#a1a1aa]">
+                      {articles.length}
+                    </span>
+                  </button>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        setFilterMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                        selectedCategory === cat
+                          ? "bg-[#1488fc]/20 font-medium text-white"
+                          : "text-[#d4d4d8] hover:bg-white/[0.06]"
+                      }`}
+                    >
+                      <span className="truncate">{cat}</span>
+                      <span className="tabular-nums text-[11px] text-[#a1a1aa]">
+                        {articles.filter((a) => a.category === cat).length}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
-          ) : (
-            <div className="mx-auto max-w-md space-y-3">
-              <p className="text-[13px] text-[var(--ink-secondary)]">
-                Nothing matches this category or search.
-              </p>
+          </div>
+        </div>
+
+        {/* Search Bar */}
+        <div className="px-3 pb-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717a]" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search articles or FAQs"
+              aria-label="Search articles"
+              className="h-9 w-full rounded-lg border border-white/[0.08] bg-[#18181c] pl-9 pr-3 text-sm text-white placeholder:text-[#71717a] outline-none transition-colors duration-[450ms] ease-in-out focus:border-[#1488fc]"
+            />
+          </div>
+        </div>
+
+        {/* Scrollable List */}
+        <div className="no-scrollbar flex-1 space-y-0.5 overflow-y-auto px-2 pb-4">
+          {filteredArticles.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <p className="text-xs text-[#71717a]">No matching articles.</p>
               <button
                 type="button"
                 onClick={() => {
                   setSelectedCategory("All");
                   setSearchTerm("");
                 }}
-                className="btn-secondary h-8 px-3.5 text-xs"
+                className="mt-3 rounded-lg border border-white/10 bg-[#18181c] px-3 py-1.5 text-xs text-white hover:bg-[#222228] cursor-pointer"
               >
-                Clear search and filters
+                Reset filters
               </button>
             </div>
+          ) : (
+            filteredArticles.map((article) => {
+              const isSelected =
+                editor?.mode === "edit" && selectedId === article.id;
+              return (
+                <button
+                  key={article.id}
+                  type="button"
+                  onClick={() => selectArticle(article)}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors duration-[450ms] ease-in-out cursor-pointer ${
+                    isSelected
+                      ? "bg-[#1c1c22]"
+                      : "hover:bg-white/[0.04]"
+                  }`}
+                >
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${
+                      isSelected
+                        ? "border-white/[0.16] bg-white/[0.08] text-white"
+                        : "border-white/[0.08] bg-[#18181c] text-[#a1a1aa]"
+                    }`}
+                  >
+                    {article.kind === "faq" ? (
+                      <FileText className="h-4 w-4" />
+                    ) : (
+                      <BookOpen className="h-4 w-4" />
+                    )}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-[14px] font-medium text-white">
+                        {article.title}
+                      </p>
+                      <span
+                        className={`h-2 w-2 shrink-0 rounded-full ${
+                          article.published ? "bg-[#34d399]" : "bg-[#71717a]"
+                        }`}
+                      />
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-[#8e8e98]">
+                      {article.category} · {article.kind === "faq" ? "FAQ" : "Article"}
+                    </p>
+                  </div>
+                </button>
+              );
+            })
           )}
         </div>
-      ) : (
-        <div className="border-y border-[var(--border-hairline)]">
-          <table className="w-full table-fixed border-collapse text-left">
-            <thead>
-              <tr className="border-b border-[var(--border-hairline)] text-xs text-[var(--ink-muted)]">
-                <th className="w-[58%] px-4 py-2.5 font-medium first:pl-0 sm:w-[40%]">
-                  Title
-                </th>
-                <th className="hidden w-[20%] px-4 py-2.5 font-medium md:table-cell">
-                  Category
-                </th>
-                <th className="hidden w-[14%] px-3 py-2.5 font-medium sm:table-cell">
-                  Status
-                </th>
-                <th className="hidden w-[11%] px-3 py-2.5 font-medium lg:table-cell">
-                  Updated
-                </th>
-                <th className="w-[42%] px-4 py-2.5 text-right font-medium sm:w-[22%]">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-hairline)] text-[13px]">
-              {filteredArticles.map((article) => (
-                <tr
-                  key={article.id}
-                  className="transition-colors hover:bg-[var(--bg-surface)]"
-                >
-                  <td className="py-3 pr-3 align-middle">
-                    <div className="min-w-0">
-                      <div className="flex items-baseline gap-2">
-                        <span className="hidden shrink-0 text-xs text-[var(--ink-muted)] sm:inline">
-                          {article.kind === "faq" ? "FAQ" : "Article"}
-                        </span>
-                        <span className="font-medium leading-snug text-[var(--ink-primary)] sm:truncate">
-                          {article.title}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)] md:hidden">
-                        {article.category}
-                        <span className="sm:hidden">
-                          {" · "}
-                          <span
-                            className={
-                              article.published
-                                ? "font-medium text-[var(--status-answered)]"
-                                : undefined
-                            }
-                          >
-                            {article.published ? "Published" : "Draft"}
-                          </span>
-                        </span>
-                      </p>
-                    </div>
-                  </td>
-                  <td className="hidden px-4 py-3 align-middle text-xs text-[var(--ink-secondary)] md:table-cell">
-                    <span className="block truncate">{article.category}</span>
-                  </td>
-                  <td className="hidden px-3 py-3 align-middle sm:table-cell">
-                    {article.published ? (
-                      <span className="font-medium text-[var(--status-answered)]">
-                        Published
-                      </span>
-                    ) : (
-                      <span className="text-[var(--ink-muted)]">
-                        Draft
-                      </span>
-                    )}
-                  </td>
-                  <td className="tabular-nums hidden px-3 py-3 align-middle text-xs text-[var(--ink-muted)] lg:table-cell">
-                    {new Date(article.updatedAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </td>
-                  <td className="px-4 py-3 text-right align-middle text-xs">
-                    <div className="inline-flex items-center justify-end gap-3">
-                      {article.published ? (
-                        <Link
-                          href={`/h/${workspaceSlug}/articles/${article.slug}`}
-                          onClick={() => {
-                            scrollSavedOnClickRef.current = true;
-                            saveScrollPosition();
-                          }}
-                          className="hidden text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline sm:inline"
-                        >
-                          View
-                        </Link>
-                      ) : null}
+      </div>
+
+      {/* Draggable Resizable Handle */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize panels"
+        onPointerDown={startResize}
+        className="hidden w-1 shrink-0 cursor-col-resize bg-white/[0.06] transition-colors hover:bg-[#1488fc]/70 md:block"
+      />
+
+      {/* RIGHT PANEL: Full-Height Document Editor */}
+      <div className="flex min-w-0 flex-1 flex-col bg-[#09090b] md:h-dvh md:overflow-hidden">
+        {editor ? (
+          <form onSubmit={handleSave} className="flex h-full flex-col">
+            {/* Top Chat-Style Header */}
+            <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#111114]/60 px-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.08] text-white">
+                  {editor.kind === "faq" ? (
+                    <FileText className="h-4 w-4" />
+                  ) : (
+                    <BookOpen className="h-4 w-4" />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-white">
+                    {editor.title.trim() || "Untitled article"}
+                  </p>
+                  <p className="truncate text-xs text-[#8e8e98]">
+                    {editor.category || "Uncategorized"} · {editorWordCount} words
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {editor.mode === "edit" && editor.id ? (
+                  confirmDeleteId === editor.id ? (
+                    <span className="inline-flex items-center gap-2">
+                      <HoldToConfirmButton
+                        loading={deletingId === editor.id}
+                        onConfirm={() => void handleDelete(editor.id!)}
+                      />
                       <button
                         type="button"
-                        onClick={() => openEdit(article)}
-                        className="font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="text-xs text-[#a1a1aa] hover:text-white cursor-pointer"
                       >
-                        Edit
+                        Cancel
                       </button>
-                      <span className="ml-1 inline-flex items-center border-l border-[var(--border-strong)] pl-3">
-                        {confirmDeleteId === article.id ? (
-                          <span className="inline-flex items-center gap-2">
-                            <HoldToConfirmButton
-                              loading={deletingId === article.id}
-                              onConfirm={() => void handleDelete(article.id)}
-                              ariaLabel={`Hold to delete ${article.title}, or press Enter twice`}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] focus-visible:rounded"
-                            >
-                              No
-                            </button>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            aria-label={`Delete ${article.title}`}
-                            onClick={() => setConfirmDeleteId(article.id)}
-                            className="text-[var(--ink-muted)] hover:text-[var(--status-danger)] cursor-pointer"
-                          >
-                            Delete
-                          </button>
-                        )}
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(editor.id!)}
+                      title="Delete article"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#a1a1aa] transition-colors duration-[450ms] ease-in-out hover:bg-[#f87171]/15 hover:text-[#f87171] cursor-pointer"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )
+                ) : null}
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1488fc] px-3.5 text-xs font-medium text-white transition-all duration-[450ms] ease-in-out hover:bg-[#2ba6ff] disabled:opacity-60 cursor-pointer"
+                >
+                  {savedNotice ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Saved</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-3.5 w-3.5" />
+                      <span>{saving ? "Saving..." : "Save"}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {/* Clean Distraction-Free Document Canvas */}
+            <div className="no-scrollbar flex-1 overflow-y-auto px-6 py-7 sm:px-10">
+              <div className="mx-auto max-w-3xl space-y-6">
+                {formError || deleteError ? (
+                  <p role="alert" className="text-xs text-[#f87171]">
+                    {formError ?? deleteError}
+                  </p>
+                ) : null}
+
+                <input
+                  type="text"
+                  required
+                  value={editor.title}
+                  onChange={(e) => {
+                    setEditor({ ...editor, title: e.target.value });
+                    setSavedNotice(false);
+                  }}
+                  placeholder="Article title..."
+                  aria-label="Article title"
+                  className="w-full bg-transparent text-2xl font-semibold tracking-[-0.02em] text-white placeholder:text-[#52525b] outline-none sm:text-3xl"
+                />
+
+                {/* Sleek Metadata Strip */}
+                <div className="flex flex-wrap items-center gap-3 border-y border-white/[0.08] py-3">
+                  <CategoryCombobox
+                    value={editor.category}
+                    categories={categories}
+                    onChange={(category) => {
+                      setEditor({ ...editor, category });
+                      setSavedNotice(false);
+                    }}
+                  />
+
+                  <CustomSelect
+                    value={editor.kind}
+                    ariaLabel="Entry type"
+                    onChange={(kind) => {
+                      setEditor({
+                        ...editor,
+                        kind: kind === "faq" ? "faq" : "article",
+                      });
+                      setSavedNotice(false);
+                    }}
+                    options={[
+                      { value: "article", label: "Article" },
+                      { value: "faq", label: "FAQ" },
+                    ]}
+                  />
+
+                  <div className="ml-auto">
+                    <ToggleSwitch
+                      checked={editor.published}
+                      onChange={(published) => {
+                        setEditor({ ...editor, published });
+                        setSavedNotice(false);
+                      }}
+                      label={editor.published ? "Published" : "Draft"}
+                    />
+                  </div>
+                </div>
+
+                <textarea
+                  rows={16}
+                  required
+                  value={editor.content}
+                  onChange={(e) => {
+                    setEditor({ ...editor, content: e.target.value });
+                    setSavedNotice(false);
+                  }}
+                  placeholder="Write clear, concrete facts so Answerbase can quote exact passages with inline citations..."
+                  aria-label="Article body"
+                  className="w-full resize-none bg-transparent text-[15px] leading-[1.8] text-[#e4e4e7] placeholder:text-[#52525b] outline-none"
+                />
+              </div>
+            </div>
+          </form>
+        ) : (
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+            <p className="text-sm text-[#8e8e98]">
+              Select an article on the left, or start writing a new one.
+            </p>
+            <button
+              type="button"
+              onClick={openCreate}
+              className="mt-4 inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#1488fc] px-4 text-xs font-medium text-white hover:bg-[#2ba6ff] cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              <span>New article</span>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

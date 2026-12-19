@@ -10,11 +10,53 @@ export interface AskWorkspaceResponse {
   citations: CitationItem[];
 }
 
+function matchSmallTalk(
+  rawQuestion: string,
+  productName: string
+): string | null {
+  const cleaned = rawQuestion
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!cleaned || cleaned.split(" ").length > 4) return null;
+
+  const greetingRe =
+    /^(hi|hii|hey|hello|helo|yo|sup|hola|salam|assalam|assalamu alaikum|good morning|good afternoon|good evening)( there)?$/;
+  if (greetingRe.test(cleaned)) {
+    return `Hi! Ask me anything about ${productName} and I'll answer directly from your docs.`;
+  }
+
+  const thanksRe = /^(thanks|thank you|thx|ty|appreciate it|cheers|awesome|great|cool|nice)$/;
+  if (thanksRe.test(cleaned)) {
+    return `You're welcome! Let me know if you have any other questions about ${productName}.`;
+  }
+
+  const byeRe = /^(bye|goodbye|see ya|see you|take care)$/;
+  if (byeRe.test(cleaned)) {
+    return `Take care! Come back anytime you have a question about ${productName}.`;
+  }
+
+  return null;
+}
+
 export async function askWorkspace(
   workspace: { id: string; productName: string },
   question: string,
   retriever: Retriever = defaultRetriever
 ): Promise<AskWorkspaceResponse> {
+  const smallTalkReply = matchSmallTalk(question, workspace.productName);
+  if (smallTalkReply) {
+    return {
+      queryEventId: "",
+      answered: true,
+      answer: smallTalkReply,
+      mode: "extractive",
+      citations: [],
+    };
+  }
+
   const articles = await prisma.article.findMany({
     where: {
       workspaceId: workspace.id,

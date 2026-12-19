@@ -12,8 +12,8 @@ export const DEMO_WORKSPACE = {
   productName: "Fieldnote",
   description:
     "Fieldnote is a field inspection and photo report app for independent home and building inspectors.",
-  ownerEmail: "nora@redbud.example",
-  ownerName: "Nora Halvorsen",
+  ownerEmail: "bilal@redbud.example",
+  ownerName: "Muhammad Bilal",
   ownerPassword: "demo-fieldnote-2026",
 };
 

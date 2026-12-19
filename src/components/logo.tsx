@@ -3,17 +3,15 @@ import Link from "next/link";
 
 interface LogoMarkProps {
   className?: string;
-  inverted?: boolean;
+  tone?: "dark" | "light";
 }
 
 /**
  * Open book whose angled pages form the letter A,
- * bisected by a green spine rule and bridged by a highlighter citation bar.
+ * bisected by an electric-blue spine rule and bridged by a citation highlight bar.
  */
-export function LogoMark({ className = "h-5 w-5", inverted = false }: LogoMarkProps) {
-  const strokeInk = inverted ? "#FBFCFB" : "#171C19";
-  const strokeSpine = inverted ? "#9CC8B2" : "#17573D";
-  const strokeHighlight = "#F0D97E";
+export function LogoMark({ className = "h-5 w-5", tone = "dark" }: LogoMarkProps) {
+  const stroke = tone === "light" ? "#09090b" : "#FFFFFF";
 
   return (
     <svg
@@ -24,27 +22,21 @@ export function LogoMark({ className = "h-5 w-5", inverted = false }: LogoMarkPr
     >
       <path
         d="M12 3.5L3.5 19.5H9.5L12 13.5L14.5 19.5H20.5L12 3.5Z"
-        stroke={strokeInk}
+        stroke={stroke}
         strokeWidth={1.75}
         strokeLinejoin="round"
       />
       <path
         d="M12 3.5V13.5"
-        stroke={strokeSpine}
-        strokeWidth={1.6}
+        stroke={stroke}
+        strokeWidth={1.7}
         strokeLinecap="round"
       />
       <path
         d="M7.5 15.25H16.5"
-        stroke={strokeHighlight}
-        strokeWidth={2.5}
-        strokeLinecap="square"
-      />
-      <path
-        d="M7.5 15.25H16.5"
-        stroke={strokeSpine}
-        strokeWidth={0.75}
-        strokeLinecap="square"
+        stroke={stroke}
+        strokeWidth={2.4}
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -55,7 +47,9 @@ interface LogoProps {
   label?: string;
   sublabel?: string;
   size?: "sm" | "md";
-  inverted?: boolean;
+  tone?: "dark" | "light";
+  compact?: boolean;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
 export function Logo({
@@ -63,30 +57,34 @@ export function Logo({
   label = "Answerbase",
   sublabel,
   size = "md",
-  inverted = false,
+  tone = "dark",
+  compact = false,
+  onClick,
 }: LogoProps) {
-  const markSize = size === "sm" ? "h-4 w-4" : "h-5 w-5";
+  const markSize = size === "sm" ? "h-[18px] w-[18px]" : "h-5 w-5";
   const textClass =
     size === "sm"
-      ? "text-[14px] font-semibold tracking-[-0.02em]"
-      : "text-[16px] font-semibold tracking-[-0.025em]";
+      ? "text-[15px] font-semibold tracking-[-0.02em]"
+      : "text-[17px] font-semibold tracking-[-0.025em]";
 
   const content = (
-    <span className="inline-flex items-center gap-2">
-      <LogoMark className={markSize} inverted={inverted} />
-      <span
-        className={`${textClass} ${
-          inverted ? "text-[var(--ink-inverse)]" : "text-[var(--ink-primary)]"
-        }`}
-      >
-        {label}
-      </span>
-      {sublabel ? (
+    <span className="inline-flex items-center gap-2.5">
+      <LogoMark className={`${markSize} shrink-0 transition-transform duration-[450ms] ease-in-out group-hover/logo:scale-105`} tone={tone} />
+      {!compact ? (
         <span
-          className={`hidden border-l pl-2 whitespace-nowrap text-xs sm:inline-block ${
-            inverted
-              ? "border-white/25 text-white/75"
-              : "border-[var(--border-strong)] text-[var(--ink-secondary)]"
+          className={`${textClass} ${
+            tone === "light" ? "text-[#101012]" : "text-[var(--ink-primary)]"
+          }`}
+        >
+          {label}
+        </span>
+      ) : null}
+      {!compact && sublabel ? (
+        <span
+          className={`hidden border-l pl-2.5 whitespace-nowrap text-xs sm:inline-block ${
+            tone === "light"
+              ? "border-black/15 text-black/60"
+              : "border-[var(--border-strong)] text-[var(--ink-muted)]"
           }`}
         >
           {sublabel}
@@ -95,12 +93,19 @@ export function Logo({
     </span>
   );
 
-  if (!href) return content;
+  if (!href) {
+    return (
+      <span className="group/logo inline-flex items-center" onClick={onClick}>
+        {content}
+      </span>
+    );
+  }
 
   return (
     <Link
       href={href}
-      className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-md"
+      onClick={onClick}
+      className="group/logo inline-flex items-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
     >
       {content}
     </Link>

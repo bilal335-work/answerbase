@@ -3,7 +3,8 @@ import { hashPassword } from "../src/lib/auth";
 import { askWorkspace } from "../src/lib/ask-service";
 import { DEMO_ARTICLES, DEMO_WORKSPACE } from "./demo-data";
 
-async function main() {
+export async function seedDemoWorkspace(options?: { force?: boolean }) {
+  const force = options?.force ?? process.env.FORCE_DEMO_SEED === "1";
   const passwordHash = hashPassword(DEMO_WORKSPACE.ownerPassword);
 
   const user = await prisma.user.upsert({
@@ -36,6 +37,16 @@ async function main() {
     },
   });
 
+  // Only reset demo members on an explicit FORCE_DEMO_SEED=1 reset
+  if (force) {
+    await prisma.workspaceMember.deleteMany({
+      where: {
+        workspaceId: workspace.id,
+        userId: { not: user.id },
+      },
+    });
+  }
+
   await prisma.workspaceMember.upsert({
     where: {
       userId_workspaceId: {
@@ -50,6 +61,12 @@ async function main() {
       role: "owner",
     },
   });
+
+  if (force) {
+    await prisma.ticket.deleteMany({ where: { workspaceId: workspace.id } });
+    await prisma.queryEvent.deleteMany({ where: { workspaceId: workspace.id } });
+    await prisma.article.deleteMany({ where: { workspaceId: workspace.id } });
+  }
 
   for (const article of DEMO_ARTICLES) {
     await prisma.article.upsert({
@@ -78,7 +95,6 @@ async function main() {
     });
   }
 
-  // Run real retrieval queries once on fresh seed so analytics and inbox reflect genuine events
   const existingEvents = await prisma.queryEvent.count({
     where: { workspaceId: workspace.id },
   });
@@ -143,14 +159,24 @@ async function main() {
     }
   }
 
-  console.log(`Seeded fictional demo workspace: ${workspace.slug}`);
+  return workspace;
 }
 
-main()
-  .catch((err) => {
-    console.error("Failed to seed database:", err);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+const isDirectRun =
+  typeof process !== "undefined" &&
+  process.argv[1] &&
+  process.argv[1].includes("seed");
+
+if (isDirectRun) {
+  seedDemoWorkspace()
+    .then((workspace) => {
+      console.log(`Seeded workspace: ${workspace.slug}`);
+    })
+    .catch((err) => {
+      console.error("Failed to seed database:", err);
+      process.exit(1);
+    })
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

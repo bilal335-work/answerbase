@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { canEditContent } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slug";
 
@@ -21,6 +22,12 @@ export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+  }
+  if (!canEditContent(session.role)) {
+    return NextResponse.json(
+      { error: "Viewers have read-only access and cannot create articles." },
+      { status: 403 }
+    );
   }
 
   try {

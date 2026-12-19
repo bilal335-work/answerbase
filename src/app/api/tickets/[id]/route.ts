@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { canEditContent } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 const VALID_STATUSES = new Set(["open", "replied", "closed"]);
@@ -11,6 +12,12 @@ export async function PATCH(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+  }
+  if (!canEditContent(session.role)) {
+    return NextResponse.json(
+      { error: "Viewers have read-only access and cannot update tickets." },
+      { status: 403 }
+    );
   }
 
   const { id } = await context.params;

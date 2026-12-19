@@ -1,0 +1,149 @@
+[
+  {
+    "name": "OpenEvidence",
+    "description": "OpenEvidence's AI-powered search platform provides fast, accurate, and up-to-date medical information at the point of care.",
+    "author": "Zachary Ziegler, Co-Founder and CTO",
+    "quote": "\u201cBaseten supports billions of custom, fine-tuned LLM calls per week from OpenEvidence, serving high-stakes medical information to healthcare providers in every major healthcare facility in the country. If you see a doctor today, chances are that they are leveraging OpenEvidence for up-to-date medical information.\u201d",
+    "logo": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-0.png",
+    "story": "/resources/customers/openevidence-delivers-instant-medical-information-with-baseten/",
+    "resources": [
+      {
+        "href": "/blog/how-we-built-multi-cloud-capacity-management/",
+        "title": "How we built Multi-cloud Capacity Management (MCM)",
+        "authors": "By William Lau, Colin McGrath, Phil Howes, Rachel Rapp",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-1.png",
+        "plate": false
+      },
+      {
+        "href": "/resources/customers/latent-delivers-pharmaceutical-search-with-baseten/",
+        "title": "Latent delivers pharmaceutical search with 99.999% uptime on Baseten ",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-2.png",
+        "plate": true
+      },
+      {
+        "href": "/resources/customers/zed-industries-serves-2x-faster-code-completions-with-baseten/",
+        "title": "How Zed is reimagining the code editor from the ground up",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-3.png",
+        "plate": false
+      }
+    ],
+    "heading": "Keep serving\nwhen it matters most.",
+    "summary": "Deliver 99.99% uptime with resilient infrastructure, multi-cloud capacity, and failover to keep you online through disruptions."
+  },
+  {
+    "name": "HubSpot",
+    "author": "Brian LaMattina, VP of Engineering",
+    "quote": "\u201cWorking with Baseten has allowed us to focus less time on our serving and capacity needs and more on the quality of the output we\u2019re getting from the models.\u201d",
+    "logo": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-4.png",
+    "resources": [
+      {
+        "href": "/resources/customers/world-labs/",
+        "title": "How World Labs is building large world models, pushing the boundaries of 3D",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-5.png",
+        "plate": false
+      },
+      {
+        "href": "/resources/customers/writer/",
+        "title": "How Writer helps businesses transform with AI ",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-6.png",
+        "plate": false
+      },
+      {
+        "href": "/resources/customers/scaled-cognition-offers-ultra-fast-ai-agents-you-can-trust/",
+        "title": "Scaled Cognition offers ultra-fast AI agents you can trust",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-7.png",
+        "plate": true
+      }
+    ],
+    "heading": "Get the capacity\nyou need to keep scaling.",
+    "summary": "Access GPU capacity across 20+ global clouds so you can meet demand as it grows without managing every provider yourself."
+  },
+  {
+    "name": "Hebbia",
+    "description": "Hebbia is the leader in institutional intelligence trusted by leading asset managers, bankers, advisors, and Fortune 500 companies for high-stakes decisions.",
+    "author": "Aabhas Sharma, CTO",
+    "quote": "\u201c\"The reason why we came to Baseten in the first place was the latency requirements. With our bursty workloads, we got queued for our requests similar to any other user of AI. And our customers don't care about who's queuing you.\"\u201d",
+    "logo": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-8.png",
+    "story": "/resources/customers/hebbia/",
+    "resources": [
+      {
+        "href": "/resources/customers/wispr-flow/",
+        "title": "Wispr Flow creates fast and accurate voice dictation on Baseten",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-9.png",
+        "plate": false
+      },
+      {
+        "href": "/resources/customers/rime/",
+        "title": "How Rime.ai achieved state-of-the-art p99 latencies on Baseten",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-10.png",
+        "plate": false
+      },
+      {
+        "href": "/resources/customers/opencode/",
+        "title": "How OpenCode powers the AI coding agent developers rely on every day",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-11.png",
+        "plate": false
+      }
+    ],
+    "heading": "Make every response\nfeel faster.",
+    "summary": "Deliver responsive AI experiences with an inference stack tuned to reduce time to first token and keep latency predictable as traffic grows."
+  },
+  {
+    "name": "Parallel",
+    "author": "Matt Lee, Engineering Lead",
+    "quote": "\u201cOpen-source models can give us the same quality as small closed-source models on certain use cases at about a third of the cost. But to actually run those workloads properly, we needed dedicated deployments with KV cache-aware routing \u2014 otherwise every turn in the conversation resets and you lose the whole benefit.\u201d",
+    "logo": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-12.png",
+    "story": "/resources/customers/how-parallel-web-systems-pioneers-programmatic-web-with-high-throughput-agentic-i/",
+    "resources": [
+      {
+        "href": "/resources/customers/superhuman/",
+        "title": "Superhuman achieves 80% faster embedding model inference with Baseten",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-13.png",
+        "plate": false
+      },
+      {
+        "href": "/resources/customers/how-speechifyai-built-its-voice-agent-pipeline/",
+        "title": "How SpeechifyAI built an ultra-low-latency voice agent without compromising on voice quality",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-14.png",
+        "plate": true
+      },
+      {
+        "href": "/resources/customers/sully-ai-returns-30m-clinical-minutes-using-open-source/",
+        "title": "How Sully.ai returned 30M+ clinical minutes to healthcare using open-source models.",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-15.png",
+        "plate": true
+      }
+    ],
+    "heading": "Get more performance\nfrom every GPU.",
+    "summary": "Optimize your model and serving stack for the throughput, cost, and quality your workload needs\u2014with Baseten engineers working alongside your team."
+  },
+  {
+    "name": "Notion",
+    "author": "Simon Last, Co-Founder",
+    "quote": "\u201cBaseten lets us productionize our models in days, not months.\u201d",
+    "logo": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-16.png",
+    "story": "/resources/customers/how-notion-acheived-2-3x-lower-latency-with-ai-meeting-notes/",
+    "resources": [
+      {
+        "href": "/resources/customers/speechify-real-time-text-to-speech/",
+        "title": "How Speechify makes audio the default with real-time text-to-speech",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-14.png",
+        "plate": true
+      },
+      {
+        "href": "/resources/customers/patreon/",
+        "title": "Patreon saves nearly $600k/year in ML resources with Baseten",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-17.png",
+        "plate": true
+      },
+      {
+        "href": "/resources/customers/how-gamma-makes-building-presentations-criminally-fun/",
+        "title": "How Gamma makes building presentations criminally fun",
+        "img": "https://assets.21st.dev/42nd/studio/397f1795355dd66c67d2fd262ea5f47db8af4a6b884c6795c22f951d374cc570/assets/image-18.png",
+        "plate": false
+      }
+    ],
+    "heading": "Spend less time on infrastructure.\nMore time building.",
+    "summary": "Deploy, observe, and iterate on models in production with the tools and engineering support to find issues, make changes, and keep moving."
+  }
+]

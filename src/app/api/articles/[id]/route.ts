@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { canEditContent } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 export async function PATCH(
@@ -9,6 +10,12 @@ export async function PATCH(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+  }
+  if (!canEditContent(session.role)) {
+    return NextResponse.json(
+      { error: "Viewers have read-only access and cannot edit articles." },
+      { status: 403 }
+    );
   }
 
   const { id } = await context.params;
@@ -69,6 +76,12 @@ export async function DELETE(
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+  }
+  if (!canEditContent(session.role)) {
+    return NextResponse.json(
+      { error: "Viewers have read-only access and cannot delete articles." },
+      { status: 403 }
+    );
   }
 
   const { id } = await context.params;

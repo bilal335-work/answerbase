@@ -24,9 +24,9 @@ export async function POST(
     const body = (await req.json()) as { question?: string };
     const question = body.question?.trim() ?? "";
 
-    if (question.length < 3) {
+    if (question.length === 0) {
       return NextResponse.json(
-        { error: "Please enter a question with at least 3 characters." },
+        { error: "Please enter a question." },
         { status: 400 }
       );
     }
