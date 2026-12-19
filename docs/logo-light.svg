@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 36" fill="none">
+  <g transform="translate(4 4) scale(1.1667)">
+    <path
+      d="M12 3.5L3.5 19.5H9.5L12 13.5L14.5 19.5H20.5L12 3.5Z"
+      stroke="#09090B"
+      stroke-width="1.75"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M12 3.5V13.5"
+      stroke="#09090B"
+      stroke-width="1.7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M7.5 15.25H16.5"
+      stroke="#09090B"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    />
+  </g>
+  <text
+    x="40"
+    y="24.5"
+    fill="#09090B"
+    font-family="'Inter', 'Helvetica Neue', Arial, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="19"
+    font-weight="600"
+    letter-spacing="-0.025em"
+  >
+    Answerbase
+  </text>
+</svg>

@@ -1,4 +1,8 @@
-![Answerbase](docs/logo.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/logo-light.svg">
+  <img alt="Answerbase" src="docs/logo.svg" height="36">
+</picture>
 
 # Answerbase
 

@@ -1,21 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 36" fill="none">
-  <path
-    d="M16 6L5 28H12L16 19.5L20 28H27L16 6Z"
-    stroke="#171C19"
-    stroke-width="2.1"
-    stroke-linejoin="round"
-  />
-  <path d="M16 6V19.5" stroke="#17573D" stroke-width="1.8" stroke-linecap="round" />
-  <path d="M9.5 21.5H22.5" stroke="#F0D97E" stroke-width="2.8" stroke-linecap="square" />
-  <path d="M9.5 21.5H22.5" stroke="#17573D" stroke-width="0.9" stroke-linecap="square" />
+  <g transform="translate(4 4) scale(1.1667)">
+    <path
+      d="M12 3.5L3.5 19.5H9.5L12 13.5L14.5 19.5H20.5L12 3.5Z"
+      stroke="#FFFFFF"
+      stroke-width="1.75"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M12 3.5V13.5"
+      stroke="#FFFFFF"
+      stroke-width="1.7"
+      stroke-linecap="round"
+    />
+    <path
+      d="M7.5 15.25H16.5"
+      stroke="#FFFFFF"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    />
+  </g>
   <text
-    x="38"
+    x="40"
     y="24.5"
-    fill="#171C19"
-    font-family="'Helvetica Neue', Arial, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
+    fill="#FFFFFF"
+    font-family="'Inter', 'Helvetica Neue', Arial, 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
     font-size="19"
     font-weight="600"
-    letter-spacing="-0.03em"
+    letter-spacing="-0.025em"
   >
     Answerbase
   </text>
